@@ -1,0 +1,32 @@
+# bal.tips: Ballerina by example in a live editor. The editor and the
+# engine wasm are committed in public/nbalc (from nbalc, `npm run sync`);
+# this builds the site and publishes it as the whole of GitHub Pages.
+name: github pages
+
+on:
+  push:
+    branches:
+      - main  # Deploys
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the site
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Deploy
+        uses: peaceiris/actions-gh-pages@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist

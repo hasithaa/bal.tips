@@ -1,0 +1,17 @@
+{
+  "name": "bal-tips-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "bal.tips: Ballerina by example, each example in a full editor (flow rail, statement palette, code helpers) that runs in the browser.",
+  "type": "module",
+  "scripts": {
+    "sync": "./scripts/sync-nbalc.sh",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
