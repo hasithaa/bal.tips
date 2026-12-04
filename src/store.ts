@@ -1,14 +1,14 @@
 // Projects, kept in this browser (localStorage): an example's working copy
 // (made on its first edit; Reset puts the example back) or a project of
 // one's own.
-import type { ExampleFile } from './examples';
+import type { ProjectFile } from './examples';
 
 export interface Project {
   id: string;
   name: string;
   /** The example it is a copy of. */
   example?: string;
-  files: ExampleFile[];
+  files: ProjectFile[];
   created: number;
   updated: number;
 }
@@ -58,7 +58,7 @@ export function remove(id: string): void {
   write(s);
 }
 
-export function newProject(name: string, files: ExampleFile[], example?: string): Project {
+export function newProject(name: string, files: ProjectFile[], example?: string): Project {
   const now = Date.now();
   const p: Project = { id: `p${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, example, files, created: now, updated: now };
   save(p);

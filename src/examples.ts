@@ -1,7 +1,10 @@
-// The examples: examples/<id>/example.json (title, category, order, summary,
-// notes, output) and its files (*.bal), bundled at build time.
+// The examples: each is a project in examples/<id>/ (README.md, Ballerina.toml,
+// main.bal and any other files), listed by category in examples/index.json,
+// bundled at build time.
+import index from '../examples/index.json';
+import { outputOf, summaryOf, titleOf } from './markdown';
 
-export interface ExampleFile {
+export interface ProjectFile {
   path: string;
   content: string;
 }
@@ -10,31 +13,37 @@ export interface Example {
   id: string;
   title: string;
   category: string;
-  order: number;
   summary: string;
-  notes: string[];
-  /** What a run prints. */
+  /** What a run prints: the README's Output section. */
   output?: string;
-  files: ExampleFile[];
+  files: ProjectFile[];
 }
 
-const metas = import.meta.glob<Omit<Example, 'id' | 'files'>>('../examples/*/example.json', { eager: true, import: 'default' });
-const sources = import.meta.glob<string>('../examples/*/*.bal', { eager: true, query: '?raw', import: 'default' });
+const sources = import.meta.glob<string>(['../examples/*/*.bal', '../examples/*/*.md', '../examples/*/*.toml'], { eager: true, query: '?raw', import: 'default' });
 
 const idOf = (path: string) => path.split('/').at(-2) ?? '';
 
-export const examples: Example[] = Object.entries(metas)
-  .map(([path, meta]) => {
-    const id = idOf(path);
+/** README.md, Ballerina.toml, main.bal, service.bal, then the rest by name. */
+export function fileOrder(a: ProjectFile, b: ProjectFile): number {
+  const rank = (p: string) => {
+    const i = ['README.md', 'Ballerina.toml', 'main.bal', 'service.bal'].indexOf(p);
+    return i < 0 ? 9 : i;
+  };
+  return rank(a.path) - rank(b.path) || a.path.localeCompare(b.path);
+}
+
+export const examples: Example[] = (index as { category: string; examples: string[] }[]).flatMap(({ category, examples }) =>
+  examples.map((id) => {
     const files = Object.entries(sources)
       .filter(([p]) => idOf(p) === id)
-      .map(([p, content]) => ({ path: p.split('/').at(-1) ?? 'main.bal', content }))
-      .sort((a, b) => (a.path === 'main.bal' ? -1 : b.path === 'main.bal' ? 1 : a.path.localeCompare(b.path)));
-    return { ...meta, id, files };
-  })
-  .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+      .map(([p, content]) => ({ path: p.split('/').at(-1) ?? '', content }))
+      .sort(fileOrder);
+    const readme = files.find((f) => f.path === 'README.md')?.content ?? '';
+    return { id, category, title: titleOf(readme) ?? id, summary: summaryOf(readme) ?? '', output: outputOf(readme), files };
+  }),
+);
 
-/** The categories, in the order of their first example. */
+/** The categories, in the order of the index. */
 export function categories(): string[] {
   return [...new Set(examples.map((e) => e.category))];
 }

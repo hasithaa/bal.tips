@@ -1,0 +1,12 @@
+[
+  {
+    "category": "Basics",
+    "examples": [
+      "hello-world",
+      "variables",
+      "if-else",
+      "loops",
+      "functions"
+    ]
+  }
+]

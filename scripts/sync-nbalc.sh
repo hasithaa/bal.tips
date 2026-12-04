@@ -14,4 +14,8 @@ cp "$NBALC/editor/web-app/dist/embed/nbalc-editor.js" "$NBALC/editor/web-app/dis
 cp "$NBALC/docs/assets/nb-engine/nb_engine_wasm.js" "$NBALC/docs/assets/nb-engine/nb_engine_wasm_bg.wasm" "$OUT/nb-engine/"
 REV="$(git -C "$NBALC" rev-parse --short HEAD)$(git -C "$NBALC" diff --quiet HEAD -- editor crates/nb-engine crates/nb-engine-wasm docs/assets/nb-engine || echo -dirty)"
 echo "$REV" > "$OUT/VERSION"
+# The examples are built with this nbalc: their Ballerina.toml names it.
+for t in "$HERE"/examples/*/Ballerina.toml; do
+  sed -i.bak "s/^distribution = .*/distribution = \"nbalc-preview-${REV%-dirty}\"/" "$t" && rm -f "$t.bak"
+done
 echo "nbalc $REV → public/nbalc"
