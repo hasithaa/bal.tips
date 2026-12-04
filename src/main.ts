@@ -17,7 +17,9 @@ interface EditorHandle {
   goTo(path: string, line: number): void;
   run(): Promise<{ output: string; error: string | null; loadError?: string }>;
 }
-type Mount = (el: HTMLElement, o: { files: ProjectFile[]; active?: string; engineBase?: string; onChange?(files: ProjectFile[]): void }) => EditorHandle;
+type Mount = (el: HTMLElement, o: { files: ProjectFile[]; active?: string; engineBase?: string; onChange?(files: ProjectFile[]): void; agent?: unknown }) => EditorHandle;
+/** nbalc's in-browser AI agent for the palette's Generate with AI: a worker with a small model (downloaded on first use) and the engine. */
+type CreateAgent = (o: { worker: string; engineBase: string; model: { webllm: string } }) => unknown;
 
 /** The nbalc commit the editor was built from (public/nbalc/VERSION): a new project's distribution. */
 let NBALC = '';
@@ -507,8 +509,10 @@ show();
 const base = new URL('./nbalc/', document.baseURI).href;
 fetch(base + 'VERSION').then((r) => (r.ok ? r.text() : '')).then((v) => (NBALC = v.trim().replace(/-dirty$/, '')), () => undefined);
 import(/* @vite-ignore */ base + 'nbalc-editor.js').then(
-  (m: { mountEditor: Mount }) => {
-    editor = m.mountEditor(editorBox, { files: bal(), active: codePath, engineBase: base + 'nb-engine/', onChange: edited });
+  (m: { mountEditor: Mount; createWorkerAgentHost?: CreateAgent }) => {
+    const engineBase = base + 'nb-engine/';
+    const agent = m.createWorkerAgentHost?.({ worker: base + 'nbalc-agent-worker.js', engineBase, model: { webllm: 'Qwen3.5-2B-q4f16_1-MLC' } });
+    editor = m.mountEditor(editorBox, { files: bal(), active: codePath, engineBase, onChange: edited, agent });
   },
   () => {
     editorBox.append(h('p', { class: 'empty' }, 'The editor did not load (run `npm run sync` to copy it from nbalc).'));

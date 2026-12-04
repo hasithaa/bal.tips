@@ -17,6 +17,11 @@ it has no README: its entry points (services and their resources, listeners,
 modules they use, each box going to its code. Project map shows it any time. Editing an example makes the reader's own
 copy; New project starts a blank one.
 
+The statement palette's "Generate with AI" runs nbalc's in-browser agent: a
+worker (`public/nbalc/nbalc-agent-worker.js`) with a small model (Qwen3.5 2B on
+WebGPU through WebLLM, about 1.1 GB, downloaded on first use and kept by the
+browser) and the engine. Nothing is downloaded until it is first asked.
+
 The editor and the engine wasm come from nbalc and are committed in
 `public/nbalc/` (`VERSION` holds the nbalc commit). To update them, build
 nbalc's engine wasm (`scripts/build-engine-wasm.sh --site`) and install its

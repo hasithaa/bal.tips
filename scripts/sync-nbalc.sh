@@ -10,7 +10,8 @@ NBALC="${NBALC:-$HERE/../../nbalc/nbalc_2026_nov}"
 (cd "$NBALC/editor/web-app" && npm run --silent build:embed >/dev/null)
 OUT="$HERE/public/nbalc"
 rm -rf "$OUT" && mkdir -p "$OUT/nb-engine"
-cp "$NBALC/editor/web-app/dist/embed/nbalc-editor.js" "$NBALC/editor/web-app/dist/embed/nbalc-editor.css" "$OUT/"
+# The editor, its stylesheet, the AI agent's worker and its chunks.
+cp "$NBALC"/editor/web-app/dist/embed/*.js "$NBALC"/editor/web-app/dist/embed/*.css "$OUT/"
 cp "$NBALC/docs/assets/nb-engine/nb_engine_wasm.js" "$NBALC/docs/assets/nb-engine/nb_engine_wasm_bg.wasm" "$OUT/nb-engine/"
 REV="$(git -C "$NBALC" rev-parse --short HEAD)$(git -C "$NBALC" diff --quiet HEAD -- editor crates/nb-engine crates/nb-engine-wasm docs/assets/nb-engine || echo -dirty)"
 echo "$REV" > "$OUT/VERSION"
