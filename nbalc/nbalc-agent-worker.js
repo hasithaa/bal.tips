@@ -1,10 +1,11 @@
-function z(t) {
+import { t as ne, s as ie } from "./nbalc-textDiff-BLTp0eTv.js";
+function re(t) {
   const e = t.constrained ?? !0;
   return {
     id: `${t.model ?? "server"}@${t.baseUrl}${e ? "" : " (unconstrained)"}`,
     async complete(n, r = {}) {
-      var s, l;
-      const a = {
+      var l, c;
+      const o = {
         model: t.model,
         messages: n,
         temperature: 0,
@@ -12,69 +13,69 @@ function z(t) {
         // Qwen3/3.5: answer directly; the answer's `thought` field is the reasoning.
         chat_template_kwargs: { enable_thinking: !1 }
       };
-      e && r.schema && (a.response_format = { type: "json_schema", json_schema: { name: "answer", schema: r.schema } });
-      const i = await fetch(`${t.baseUrl.replace(/\/$/, "")}/v1/chat/completions`, {
+      e && r.schema && (o.response_format = { type: "json_schema", json_schema: { name: "answer", schema: r.schema } });
+      const s = await fetch(`${t.baseUrl.replace(/\/$/, "")}/v1/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...t.apiKey ? { Authorization: `Bearer ${t.apiKey}` } : {} },
-        body: JSON.stringify(a),
+        body: JSON.stringify(o),
         signal: r.signal
       });
-      if (!i.ok) throw new Error(`model server: ${i.status} ${await i.text()}`);
-      const o = await i.json();
-      return { text: o.choices[0].message.content ?? "", promptTokens: (s = o.usage) == null ? void 0 : s.prompt_tokens, completionTokens: (l = o.usage) == null ? void 0 : l.completion_tokens };
+      if (!s.ok) throw new Error(`model server: ${s.status} ${await s.text()}`);
+      const i = await s.json();
+      return { text: i.choices[0].message.content ?? "", promptTokens: (l = i.usage) == null ? void 0 : l.prompt_tokens, completionTokens: (c = i.usage) == null ? void 0 : c.completion_tokens };
     }
   };
 }
-function F(t) {
+function oe(t) {
   const e = t.indexOf("{");
   if (e < 0) throw new Error("no JSON object in the answer");
   let n = 0, r = !1;
-  for (let a = e; a < t.length; a++) {
-    const i = t[a];
+  for (let o = e; o < t.length; o++) {
+    const s = t[o];
     if (r)
-      i === "\\" ? a++ : i === '"' && (r = !1);
-    else if (i === '"') r = !0;
-    else if (i === "{") n++;
-    else if (i === "}" && --n === 0) return JSON.parse(t.slice(e, a + 1));
+      s === "\\" ? o++ : s === '"' && (r = !1);
+    else if (s === '"') r = !0;
+    else if (s === "{") n++;
+    else if (s === "}" && --n === 0) return JSON.parse(t.slice(e, o + 1));
   }
   throw new Error("the answer's JSON is cut off");
 }
-const N = (t) => `${t.name}(${t.params.map((e) => `${e.type} ${e.name}`).join(", ")})${t.returns ? ` returns ${t.returns}` : ""}`;
-function G(t, e) {
-  var w, u;
-  const n = t.handle("module.outline", { statements: !0 }), r = (t.handle("module.functions", {}).functions ?? []).filter((d) => d.file === e.file && d.kind === "function").map((d) => ({ name: d.name, params: d.params.map((y) => ({ name: y.name, type: y.type })), returns: d.returnType ?? void 0 })), [a, i] = [e.statement.start.line, e.statement.end.line];
-  let o;
-  const s = (d, y) => {
-    for (const f of d) {
-      if (o) return;
-      const v = [...y, f];
-      f.span.start.line === a && f.span.end.line === i && (f.kind === "statement" || f.kind === "function") ? o = v : f.span.start.line <= a && f.span.end.line >= i && s(f.children ?? [], v);
+const J = (t) => `${t.name}(${t.params.map((e) => `${e.type} ${e.name}`).join(", ")})${t.returns ? ` returns ${t.returns}` : ""}`;
+function se(t, e) {
+  var v, _;
+  const n = t.handle("module.outline", { statements: !0 }), r = (t.handle("module.functions", {}).functions ?? []).filter((h) => h.file === e.file && h.kind === "function").map((h) => ({ name: h.name, params: h.params.map((m) => ({ name: m.name, type: m.type })), returns: h.returnType ?? void 0 })), [o, s] = [e.statement.start.line, e.statement.end.line];
+  let i;
+  const l = (h, m) => {
+    for (const u of h) {
+      if (i) return;
+      const p = [...m, u];
+      u.span.start.line === o && u.span.end.line === s && (u.kind === "statement" || u.kind === "function") ? i = p : u.span.start.line <= o && u.span.end.line >= s && l(u.children ?? [], p);
     }
   };
-  s(n, []);
-  const l = { index: 0, variables: [], functions: r, inside: !1 };
-  if (!o) return l;
-  const h = o[o.length - 1], g = o.find((d) => d.kind === "function"), m = (d) => d.slice(d.indexOf("::") + 2);
-  g && (l.function = r.find((d) => d.name === m(g.nodeId)) ?? { name: m(g.nodeId), params: [] });
-  const p = (d) => (d.children ?? []).filter((y) => y.kind === "statement");
-  if (h.kind === "function" || e.where === "inside")
-    l.parent = m(h.nodeId), l.index = p(h).filter((d) => d.span.end.line <= e.line).length, l.anchor = h.kind === "function" ? void 0 : C(h.source), l.inside = h.kind !== "function";
+  l(n, []);
+  const c = { index: 0, variables: [], functions: r, inside: !1 };
+  if (!i) return c;
+  const a = i[i.length - 1], b = i.find((h) => h.kind === "function"), f = (h) => h.slice(h.indexOf("::") + 2);
+  b && (c.function = r.find((h) => h.name === f(b.nodeId)) ?? { name: f(b.nodeId), params: [] });
+  const d = (h) => (h.children ?? []).filter((m) => m.kind === "statement");
+  if (a.kind === "function" || e.where === "inside")
+    c.parent = f(a.nodeId), c.index = d(a).filter((h) => h.span.end.line <= e.line).length, c.anchor = a.kind === "function" ? void 0 : P(a.source), c.inside = a.kind !== "function";
   else {
-    const d = o[o.length - 2];
-    l.parent = m(d.nodeId), l.index = p(d).indexOf(h) + 1, l.anchor = C(h.source);
+    const h = i[i.length - 2];
+    c.parent = f(h.nodeId), c.index = d(h).filter((m) => m.span.start.line <= e.line).length, c.anchor = P(a.source);
   }
-  const c = e.text.split(`
+  const x = e.text.split(`
 `)[e.line] ?? "";
   try {
-    const d = t.handle("node.variables", { file: e.file, at: { line: e.line, column: c.length, offset: 0 } });
-    for (const y of d.categories ?? [])
-      for (const f of y.types ?? []) l.variables.push({ name: f.name, type: ((w = f.type) == null ? void 0 : w.name) ?? ((u = f.type) == null ? void 0 : u.kind) ?? "?" });
+    const h = t.handle("node.variables", { file: e.file, at: { line: e.line, column: x.length, offset: 0 } });
+    for (const m of h.categories ?? [])
+      for (const u of m.types ?? []) c.variables.push({ name: u.name, type: ((v = u.type) == null ? void 0 : v.name) ?? ((_ = u.type) == null ? void 0 : _.kind) ?? "?" });
   } catch {
   }
-  return l;
+  return c;
 }
-const C = (t) => t == null ? void 0 : t.split(`
-`)[0].trim(), P = [
+const P = (t) => t == null ? void 0 : t.split(`
+`)[0].trim(), Y = [
   {
     name: "variable",
     keywords: ["variable", "var", "store", "keep", "set", "declare", "save", "value", "list", "array", "map", "count", "total", "sum", "name", "price", "flag"],
@@ -120,49 +121,16 @@ add_print prints one value: a string literal ("\\"Hello\\""), a variable (total)
 A number or boolean joined to a string needs .toString().`
   }
 ];
-function D(t, e = P) {
-  const n = new Set(t.toLowerCase().match(/[a-z]+/g) ?? []), r = e.filter((a) => a.keywords.some((i) => n.has(i)));
+function ae(t, e = Y) {
+  const n = new Set(t.toLowerCase().match(/[a-z]+/g) ?? []), r = e.filter((o) => o.keywords.some((s) => n.has(s)));
   return r.length ? r : e;
 }
-function K(t, e, n) {
-  if (e === n) return [];
-  const r = e.split(`
-`), a = n.split(`
-`), i = r.length, o = a.length, s = Array.from({ length: i + 1 }, () => new Uint32Array(o + 1));
-  for (let c = i - 1; c >= 0; c--)
-    for (let w = o - 1; w >= 0; w--)
-      s[c][w] = r[c] === a[w] ? s[c + 1][w + 1] + 1 : Math.max(s[c + 1][w], s[c][w + 1]);
-  const l = [0];
-  for (const c of r) l.push(l[l.length - 1] + c.length + 1);
-  const h = (c) => ({ line: c, column: 0, offset: l[c] }), g = [];
-  let m = 0, p = 0;
-  for (; m < i || p < o; ) {
-    if (m < i && p < o && r[m] === a[p]) {
-      m++, p++;
-      continue;
-    }
-    const [c, w] = [m, p];
-    for (; (m < i || p < o) && !(m < i && p < o && r[m] === a[p]); )
-      p < o && (m >= i || s[m][p + 1] >= s[m + 1][p]) ? p++ : m++;
-    const u = a.slice(w, p);
-    if (m < i)
-      g.push({ range: { file: t, start: h(c), end: h(m) }, newText: u.map((d) => d + `
-`).join("") });
-    else {
-      const d = { line: i - 1, column: r[i - 1].length, offset: e.length }, y = c > 0 ? { line: c - 1, column: r[c - 1].length, offset: l[c] - 1 } : h(0), f = (c > 0 ? `
-` : "") + u.join(`
-`);
-      g.push({ range: { file: t, start: y, end: d }, newText: f });
-    }
-  }
-  return g.length ? [{ op: "edit", file: t, edits: g }] : [];
-}
-const x = { type: "string" }, E = { type: "string", description: 'Optional: the id of an if (its then block), "<id>.else" (its else block), or a function added before; default: where the user is.' }, k = (t, e, n) => ({
+const y = { type: "string" }, S = { type: "string", description: 'Optional: the id of an if (its then block), "<id>.else" (its else block), or a function added before; default: where the user is.' }, E = (t, e, n) => ({
   type: "object",
   properties: { tool: { const: t }, ...e },
   required: ["tool", ...n],
   additionalProperties: !1
-}), V = {
+}), le = {
   type: "object",
   properties: {
     thought: { type: "string", description: "One short sentence: what to add." },
@@ -170,79 +138,98 @@ const x = { type: "string" }, E = { type: "string", description: 'Optional: the 
       type: "array",
       items: {
         anyOf: [
-          k("add_variable", { type: x, name: x, value: x, in: E }, ["type", "name", "value"]),
-          k("set_variable", { name: x, value: x, in: E }, ["name", "value"]),
-          k("add_if", { id: x, condition: x, else: { type: "boolean" }, in: E }, ["id", "condition"]),
-          k("add_print", { value: x, in: E }, ["value"]),
-          k("add_return", { value: x, in: E }, []),
-          k("add_function", {
-            name: x,
-            params: { type: "array", items: { type: "object", properties: { name: x, type: x }, required: ["name", "type"], additionalProperties: !1 } },
-            returns: x,
-            return_value: x
-          }, ["name", "params"])
+          E("add_variable", { type: y, name: y, value: y, in: S }, ["type", "name", "value"]),
+          E("set_variable", { name: y, value: y, in: S }, ["name", "value"]),
+          E("add_if", { id: y, condition: y, else: { type: "boolean" }, in: S }, ["id", "condition"]),
+          E("add_print", { value: y, in: S }, ["value"]),
+          E("add_return", { value: y, in: S }, []),
+          E("add_function", {
+            name: y,
+            params: { type: "array", items: { type: "object", properties: { name: y, type: y }, required: ["name", "type"], additionalProperties: !1 } },
+            returns: y,
+            return_value: y
+          }, ["name", "params"]),
+          E("ask", { question: y, options: { type: "array", items: y, maxItems: 3 } }, ["question", "options"]),
+          E("say", { text: y }, ["text"])
         ]
       }
     }
   },
   required: ["thought", "actions"],
   additionalProperties: !1
-}, Y = `- add_variable {type, name, value}: a new variable, e.g. {"tool":"add_variable","type":"int","name":"count","value":"0"}
+}, ue = `- add_variable {type, name, value}: a new variable, e.g. {"tool":"add_variable","type":"int","name":"count","value":"0"}
 - set_variable {name, value}: give an existing variable a new value
 - add_if {id, condition, else?}: an if; id is your name for it ("if1"), so later actions can go "in" it; else: true adds an else block ("if1.else")
 - add_print {value}: print a value, e.g. {"tool":"add_print","value":"\\"Hello\\""}
 - add_return {value?}: return from the function
 - add_function {name, params, returns?, return_value?}: a new function after the others; return_value is the expression it returns
-Every statement action takes an optional "in" (see add_if); without it, it goes where the user is, after the previous action.`;
-class Q {
+Every statement action takes an optional "in" (see add_if); without it, it goes where the user is, after the previous action.
+- ask {question, options}: ask the user before writing anything, e.g. {"tool":"ask","question":"What is a?","options":["a new int variable a","the variable x"]}; up to 3 short options (the user can also write their own answer); it must be the only action
+- say {text}: answer in words, when the user asks a question rather than for code, e.g. "which variables can I use?" →
+  {"tool":"say","text":"You can use x (int) and name (string)."}`;
+class ce {
   constructor(e, n) {
-    this.engine = e, this.refs = /* @__PURE__ */ new Map(), this.cursor = { parent: n.parent, index: n.index };
+    this.engine = e, this.refs = /* @__PURE__ */ new Map(), this.renames = /* @__PURE__ */ new Map(), this.cursor = { parent: n.parent, index: n.index };
+  }
+  /** From now on, `name` in the model's expressions means `as`. */
+  rename(e, n) {
+    this.renames.set(e, n);
   }
   run(e) {
-    e = ee(e);
+    e = this.renamed(me(e));
     try {
       return { action: e, ok: !0, note: this.apply(e) };
     } catch (n) {
       const r = n instanceof Error ? n.message : String(n);
-      return { action: e, ok: !1, note: [r, ...te(e, r)].join(" ") };
+      return { action: e, ok: !1, note: [r, ...fe(e, r)].join(" ") };
     }
   }
   apply(e) {
-    var i, o;
+    var s, i;
+    if (e.tool === "ask" || e.tool === "say") throw new Error(`${e.tool} must be the only action`);
     if (e.tool === "add_function") {
-      const s = (i = e.return_value) != null && i.trim() ? [`return ${e.return_value.trim()};`] : e.returns ? void 0 : [], l = this.op("function.add", { name: e.name, params: e.params, returns: e.returns || void 0, body: s });
-      return this.refs.set(e.name, e.name), l;
+      const l = (s = e.return_value) != null && s.trim() ? [`return ${e.return_value.trim()};`] : e.returns ? void 0 : [], c = this.op("function.add", { name: e.name, params: e.params, returns: e.returns || void 0, body: l });
+      return this.refs.set(e.name, e.name), c;
     }
     const n = this.target(e.in), r = { parent: n.parent, index: n.index };
     switch (e.tool) {
       case "add_variable":
-        r.node = j("VARIABLE", { type: e.type, variable: e.name, expression: e.value }), this.check([
+        r.node = H("VARIABLE", { type: e.type, variable: e.name, expression: e.value }), this.check([
           { op: "stmt.add", params: r },
           { op: "node.insert", params: { parent: n.parent, index: n.index === void 0 ? void 0 : n.index + 1, source: `_ = ${e.name};` } }
         ]);
         break;
       case "set_variable":
-        r.node = j("ASSIGN", { variable: e.name, expression: e.value });
+        r.node = H("ASSIGN", { variable: e.name, expression: e.value });
         break;
       case "add_if": {
-        const s = [{ label: "Then", properties: { condition: { value: e.condition } }, children: [] }];
-        e.else && s.push({ label: "Else", properties: {}, children: [] }), r.node = { codedata: { node: "IF" }, branches: s };
+        const l = [{ label: "Then", properties: { condition: { value: e.condition } }, children: [] }];
+        e.else && l.push({ label: "Else", properties: {}, children: [] }), r.node = { codedata: { node: "IF" }, branches: l };
         break;
       }
       case "add_print":
         Object.assign(r, { function: "io:println", args: [e.value], import: "ballerina/io" });
         break;
       case "add_return":
-        r.node = j("RETURN", (o = e.value) != null && o.trim() ? { expression: e.value } : {});
+        r.node = H("RETURN", (i = e.value) != null && i.trim() ? { expression: e.value } : {});
         break;
     }
-    const a = this.op("stmt.add", r, (s) => {
-      if (e.tool === "add_if" && (this.refs.set(e.id, s), e.else)) {
-        const l = this.elseOf(s);
-        l && this.refs.set(`${e.id}.else`, l);
+    const o = this.op("stmt.add", r, (l) => {
+      if (e.tool === "add_if" && (this.refs.set(e.id, l), e.else)) {
+        const c = this.elseOf(l);
+        c && this.refs.set(`${e.id}.else`, c);
       }
     });
-    return n.atCursor && this.cursor.index++, a;
+    return n.atCursor && this.cursor.index++, o;
+  }
+  renamed(e) {
+    if (!this.renames.size) return e;
+    const n = (o) => {
+      let s = o;
+      for (const [i, l] of this.renames) s = s.replace(new RegExp(`(?<!["\\w.])${i}(?![\\w"])`, "g"), l);
+      return s;
+    }, r = ["value", "condition", "return_value"];
+    return Object.fromEntries(Object.entries(e).map(([o, s]) => [o, r.includes(o) && typeof s == "string" ? n(s) : s]));
   }
   /** Where a statement goes: into a named if or function, else at the cursor. */
   target(e) {
@@ -257,115 +244,218 @@ class Q {
   /** Previews `steps` as one batch; throws with the reasons when it would break the code. */
   check(e) {
     const n = this.engine.handle("op.preview", { op: "batch", params: { steps: e }, strict: !0 });
-    if (n.verdict !== "ok") throw new Error(I(n));
+    if (n.verdict !== "ok") throw new Error(D(n));
   }
   /** Applies one operation strictly; returns the lines it wrote. */
   op(e, n, r) {
-    var s;
-    const a = this.engine.handle("op.preview", { op: e, params: n, strict: !0 });
-    if (a.verdict !== "ok") throw new Error(I(a));
-    const o = (s = this.engine.handle("op.apply", { op: e, params: n, strict: !0 }).nodes) == null ? void 0 : s.focus;
-    return o && r && r(o.slice(o.indexOf("::") + 2)), ne(a.diff);
+    var l;
+    const o = this.engine.handle("op.preview", { op: e, params: n, strict: !0 });
+    if (o.verdict !== "ok") throw new Error(D(o));
+    const i = (l = this.engine.handle("op.apply", { op: e, params: n, strict: !0 }).nodes) == null ? void 0 : l.focus;
+    return i && r && r(i.slice(i.indexOf("::") + 2)), he(o.diff);
   }
   elseOf(e) {
     const n = (r) => {
-      for (const a of r) {
-        if (a.nodeId.endsWith(`::${e}`)) {
-          const o = (a.children ?? []).find((s) => s.kind !== "statement" && (s.source ?? "").startsWith("else"));
-          return o == null ? void 0 : o.nodeId.slice(o.nodeId.indexOf("::") + 2);
+      for (const o of r) {
+        if (o.nodeId.endsWith(`::${e}`)) {
+          const i = (o.children ?? []).find((l) => l.kind !== "statement" && (l.source ?? "").startsWith("else"));
+          return i == null ? void 0 : i.nodeId.slice(i.nodeId.indexOf("::") + 2);
         }
-        const i = n(a.children ?? []);
-        if (i) return i;
+        const s = n(o.children ?? []);
+        if (s) return s;
       }
     };
     return n(this.engine.handle("module.outline", { statements: !0 }));
   }
 }
-const X = { bool: "boolean", str: "string", integer: "int", double: "float", number: "int" }, q = (t) => X[t.trim()] ?? t.trim(), Z = /* @__PURE__ */ new Set(["", "void", "()", "nil", "none", "null"]);
-function ee(t) {
+const de = { bool: "boolean", str: "string", integer: "int", double: "float", number: "int" }, W = (t) => de[t.trim()] ?? t.trim(), pe = /* @__PURE__ */ new Set(["", "void", "()", "nil", "none", "null"]);
+function me(t) {
   switch (t.tool) {
     case "add_variable":
-      return { ...t, type: q(t.type) };
+      return { ...t, type: W(t.type) };
     case "add_function": {
-      const e = t.returns && !Z.has(t.returns.trim()) ? q(t.returns) : void 0;
-      return { ...t, params: t.params.map((n) => ({ ...n, type: q(n.type) })), returns: e, return_value: e ? t.return_value : void 0 };
+      const e = t.returns && !pe.has(t.returns.trim()) ? W(t.returns) : void 0;
+      return { ...t, params: t.params.map((n) => ({ ...n, type: W(n.type) })), returns: e, return_value: e ? t.return_value : void 0 };
     }
     default:
       return t;
   }
 }
-function te(t, e) {
-  const n = [], r = Object.entries(t).filter(([a, i]) => ["value", "condition", "return_value"].includes(a) && typeof i == "string");
-  for (const [a, i] of r)
-    (i.match(/"/g) ?? []).length % 2 === 1 ? n.push(`Hint: ${a} ${JSON.stringify(i)} has an odd number of double quotes; each text literal needs one quote before and one after.`) : /^".*"$/.test(i.trim()) && /[+*\/<>=(]|\b[a-z]\w*\b.*\b[a-z]\w*\b/.test(i.slice(1, -1)) && /incompatible type/.test(e) && n.push(`Hint: ${a} ${i} is in quotes, so it is text; write the expression without the outer quotes: ${i.slice(1, -1)}`);
-  if (/already (defined|exists)/i.test(e)) {
-    const a = "name" in t ? t.name : "";
-    n.push(`Hint: ${a || "it"} already exists: use it; do not add it again.`);
+function fe(t, e) {
+  const n = [], r = Object.entries(t).filter(([s, i]) => ["value", "condition", "return_value"].includes(s) && typeof i == "string");
+  for (const [s, i] of r)
+    (i.match(/"/g) ?? []).length % 2 === 1 ? n.push(`Hint: ${s} ${JSON.stringify(i)} has an odd number of double quotes; each text literal needs one quote before and one after.`) : /^".*"$/.test(i.trim()) && /[+*\/<>=(]|\b[a-z]\w*\b.*\b[a-z]\w*\b/.test(i.slice(1, -1)) && /incompatible type/.test(e) && n.push(`Hint: ${s} ${i} is in quotes, so it is text; write the expression without the outer quotes: ${i.slice(1, -1)}`);
+  const o = e.match(/Unknown symbol: (\w+)/);
+  if (o && n.push(`Hint: ${o[1]} does not exist. Ask the user what ${o[1]} is (an ask action with likely options), or use a variable that exists.`), /already (defined|exists)/i.test(e)) {
+    const s = "name" in t ? t.name : "";
+    n.push(`Hint: ${s || "it"} already exists: use it; do not add it again.`);
   }
   return n;
 }
-const j = (t, e) => ({
+const H = (t, e) => ({
   codedata: { node: t },
   properties: Object.fromEntries(Object.entries(e).map(([n, r]) => [n, { value: r }]))
-}), I = (t) => {
+}), D = (t) => {
   var e;
   return ((e = t.reasons) != null && e.length ? t.reasons.join("; ") : `verdict ${t.verdict}`) || "refused";
-}, ne = (t) => (t ?? "").split(`
+}, he = (t) => (t ?? "").split(`
 `).filter((e) => e.startsWith("+") && !e.startsWith("+++")).map((e) => e.slice(1).trim()).filter(Boolean).join(" ");
-async function R(t) {
-  var h, g;
+async function Q(t) {
+  var v, _, h;
   const e = Date.now(), n = t.onEvent ?? (() => {
-  }), r = G(t.engine, t.ctx), a = new Q(t.engine, r), i = [...r.variables], o = [
-    { role: "system", content: re(D(t.prompt, t.skills ?? P)) },
-    { role: "user", content: `${ie(r, i)}
-Request: ${t.prompt}` }
-  ], s = { edits: [], text: t.ctx.text, rounds: 0, outcomes: [], answers: [], badAnswers: 0, promptTokens: 0, completionTokens: 0, ms: 0 };
-  let l = "";
-  for (let m = 0; m < (t.maxRounds ?? 3); m++) {
-    (h = t.signal) == null || h.throwIfAborted(), n({ kind: "status", text: m === 0 ? "Thinking…" : "Fixing…" });
-    const p = await t.model.complete(o, { schema: V, maxTokens: 600, signal: t.signal });
-    s.rounds++, s.answers.push(p.text), s.promptTokens += p.promptTokens ?? 0, s.completionTokens += p.completionTokens ?? 0, o.push({ role: "assistant", content: p.text });
-    let c;
+  }), { ctx: r } = t.thread, o = se(t.engine, r), s = new ce(t.engine, o), i = [...o.variables], l = t.thread.entries.filter((m) => m.role === "user").map((m) => m.text).join(" "), c = [
+    { role: "system", content: Ee(ae(l, t.skills ?? Y)) },
+    ...qe(t.thread, Te(o, i))
+  ], a = { turn: { kind: "edits", summary: "", edits: [] }, text: r.text, rounds: 0, outcomes: [], answers: [], badAnswers: 0, promptTokens: 0, completionTokens: 0, ms: 0 };
+  for (const m of ge(t.thread))
+    if (m.kind === "use") s.rename(m.name, m.as);
+    else if (!i.some((u) => u.name === m.name)) {
+      const u = s.run({ tool: "add_variable", type: m.type, name: m.name, value: m.value });
+      a.outcomes.push(u), u.ok && i.push({ name: m.name, type: m.type });
+    }
+  let b = "", f = "", d = "";
+  e: for (let m = 0; m < (t.maxRounds ?? 3); m++) {
+    (v = t.signal) == null || v.throwIfAborted(), n({ kind: "status", text: m === 0 ? "Thinking…" : "Fixing…" });
+    const u = await t.model.complete(c, { schema: le, maxTokens: 600, signal: t.signal });
+    a.rounds++, a.answers.push(u.text), a.promptTokens += u.promptTokens ?? 0, a.completionTokens += u.completionTokens ?? 0, c.push({ role: "assistant", content: u.text });
+    let p;
     try {
-      const f = F(p.text);
-      if (!Array.isArray(f.actions)) throw new Error('the answer has no "actions" list');
-      c = f.actions;
-    } catch (f) {
-      s.badAnswers++, o.push({ role: "user", content: `That was not an answer I can use (${f.message}). Answer with JSON: {"thought": "...", "actions": [...]}.` });
+      if (p = oe(u.text), !Array.isArray(p.actions)) throw new Error('the answer has no "actions" list');
+    } catch (g) {
+      a.badAnswers++, c.push({ role: "user", content: `That was not an answer I can use (${g.message}). Answer with JSON: {"thought": "...", "actions": [...]}.` });
       continue;
     }
-    if (c.length === 0) break;
-    const w = [], u = [];
-    let d = !1;
-    const y = c[0] ? JSON.stringify(c[0]) : "";
-    if (l && y === l) break;
-    for (const f of c) {
-      (g = t.signal) == null || g.throwIfAborted(), n({ kind: "tool", name: f.tool, args: f });
-      const v = a.run(f);
-      if (s.outcomes.push(v), w.push(`${w.length + 1}. ${f.tool}: ${v.ok ? `ok, wrote ${v.note}` : `refused: ${v.note}`}`), !v.ok) {
-        l = JSON.stringify(f), n({ kind: "diagnostics", messages: [v.note] }), d = !0;
-        break;
-      }
-      u.push(v.note), f.tool === "add_variable" && !f.in && i.push({ name: f.name, type: f.type });
+    const k = p.actions.find((g) => g.tool === "ask"), j = k && we(t.thread, k.question);
+    if (j) {
+      c.push({ role: "user", content: `You asked that already, and the answer was: ${j}. Do not ask again: write the code.` });
+      continue;
     }
-    if (!d) break;
-    o.push({
-      role: "user",
-      content: `Results:
-${w.join(`
+    if (k && a.outcomes.every((g) => !g.ok))
+      return a.turn = { kind: "question", question: k.question, options: (k.options ?? []).filter((g) => g.trim()).slice(0, 3) }, a.ms = Date.now() - e, a;
+    const T = p.actions.filter((g) => g.tool !== "ask" && g.tool !== "say");
+    if (f = p.actions.filter((g) => g.tool === "say").map((g) => g.text).join(`
+`) || f, T.length === 0) break;
+    const B = T.map((g) => xe(g, t.thread, i)).find(Boolean);
+    if (B)
+      return a.turn = B, a.ms = Date.now() - e, a;
+    const L = [], M = [];
+    if (d && JSON.stringify(T[0]) === d) break;
+    p.thought && (b = p.thought);
+    for (const g of T) {
+      (_ = t.signal) == null || _.throwIfAborted(), n({ kind: "tool", name: g.tool, args: g });
+      const q = s.run(g);
+      if (a.outcomes.push(q), L.push(`${L.length + 1}. ${g.tool}: ${q.ok ? `ok, wrote ${q.note}` : `refused: ${q.note}`}`), !q.ok) {
+        const O = (h = q.note.match(/Unknown symbol: (\w+)/)) == null ? void 0 : h[1];
+        if (O && !Z(t.thread, O) && !i.some((R) => R.name === O) && !o.functions.some((R) => R.name === O))
+          return a.turn = ve(O, g, i), a.ms = Date.now() - e, a;
+        d = JSON.stringify(g), n({ kind: "diagnostics", messages: [q.note] }), c.push({
+          role: "user",
+          content: `Results:
+${L.join(`
 `)}
-` + (u.length ? `Already written, do not repeat: ${u.join(" ")}
-` : "") + `The refused action was not written, and the ones after it did not run. Answer with only the actions still needed, with the refused one fixed. Variables that exist now: ${B(i)}`
-    });
+` + (M.length ? `Already written, do not repeat: ${M.join(" ")}
+` : "") + `The refused action was not written, and the ones after it did not run. Answer with only the actions still needed, with the refused one fixed, or ask the user. Variables that exist now: ${X(i)}`
+        });
+        continue e;
+      }
+      M.push(q.note), g.tool === "add_variable" && !g.in && i.push({ name: g.name, type: g.type });
+    }
+    break;
   }
-  return s.text = t.engine.files()[t.ctx.file] ?? t.ctx.text, s.edits = K(t.ctx.file, t.ctx.text, s.text), s.ms = Date.now() - e, s;
+  a.text = t.engine.files()[r.file] ?? r.text;
+  const x = ne(r.file, r.text, a.text);
+  return a.turn = x.length ? { kind: "edits", summary: f || b || "Added the code.", edits: x } : { kind: "reply", text: f || (a.outcomes.length ? `I could not write it: ${a.outcomes[a.outcomes.length - 1].note}` : "I have nothing to add for that.") }, a.ms = Date.now() - e, a;
 }
-function re(t) {
+function ge(t) {
+  const e = [], n = t.entries;
+  for (let r = 0; r < n.length - 1; r++) {
+    const o = n[r], s = n[r + 1];
+    if (o.role !== "agent" || o.kind !== "question" || s.role !== "user" || !o.bindings) continue;
+    const i = o.bindings[o.options.findIndex((l) => l.trim().toLowerCase() === s.text.trim().toLowerCase())];
+    i && e.push(i);
+  }
+  return e;
+}
+function we(t, e) {
+  var o;
+  const n = (o = e.match(/^What is (\w+)\?/)) == null ? void 0 : o[1], r = t.entries;
+  for (let s = 0; s < r.length - 1; s++) {
+    const i = r[s], l = r[s + 1];
+    if (i.role === "agent" && i.kind === "question" && l.role === "user" && (i.question === e || n && i.question.startsWith(`What is ${n}?`))) return l.text;
+  }
+}
+const Z = (t, e) => t.entries.some((n) => n.role === "agent" && n.kind === "question" && n.question.startsWith(`What is ${e}?`)), be = { zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", hundred: "100" }, ye = /* @__PURE__ */ new Set(["a", "an", "new", "in", "into", "as", "called", "named", "variable"]);
+function xe(t, e, n) {
+  if (t.tool !== "add_variable" || n.some((d) => d.name === t.name)) return;
+  const r = e.entries.filter((d) => d.role === "user").map((d) => d.text.toLowerCase()).join(" ");
+  if (Z(e, t.name)) return;
+  const o = r.match(/[a-z_][a-z0-9_]*|"[^"]*"|\d+(\.\d+)?/g) ?? [], s = o.indexOf(t.name.toLowerCase());
+  if (s < 0 || ye.has(o[s - 1] ?? "")) return;
+  const i = t.value.match(/"[^"]*"|-?\d+(\.\d+)?|\btrue\b|\bfalse\b/g) ?? [], l = new Set(o.map((d) => be[d] ?? d)), c = i.length > 0 && i.every((d) => l.has(d.toLowerCase())), a = (t.value.replace(/"[^"]*"/g, "").match(/\b[A-Za-z_]\w*\b/g) ?? []).filter((d) => d !== "true" && d !== "false"), b = i.length === 0 && a.length > 0 && a.every((d) => n.some((x) => x.name === d));
+  if (c || b) return;
+  const f = n.filter((d) => d.type === t.type).slice(0, 2);
+  return {
+    kind: "question",
+    question: `What is ${t.name}? There is no variable called ${t.name} here.`,
+    options: [`a new ${t.type} variable ${t.name} = ${t.value}`, ...f.map((d) => `the variable ${d.name}`)],
+    bindings: [{ kind: "new", type: t.type, name: t.name, value: t.value }, ...f.map((d) => ({ kind: "use", name: t.name, as: d.name }))]
+  };
+}
+function ve(t, e, n) {
+  const r = Object.values(e).filter((a) => typeof a == "string").join(" ");
+  if (new RegExp(`\\b${t}\\s*\\(`).test(r))
+    return { kind: "question", question: `What is ${t}? There is no function called ${t}.`, options: [`a new function ${t}`, "an expression instead of a call"] };
+  const o = $e(t, r, n), s = (o ? [o] : ["int", "string"]).map((a) => ({ kind: "new", type: a, name: t, value: ke[a] ?? "()" })), i = n.filter((a) => !o || a.type === o).slice(0, 2).map((a) => ({ kind: "use", name: t, as: a.name })), l = [...s, ...i].slice(0, 3), c = (a) => a.kind === "new" ? `a new ${a.type} variable ${a.name} = ${a.value}` : `the variable ${a.as}`;
+  return { kind: "question", question: `What is ${t}? There is no variable called ${t} here.`, options: l.map(c), bindings: l };
+}
+const ke = { int: "0", float: "0.0", decimal: "0d", string: '""', boolean: "false" };
+function $e(t, e, n) {
+  var i;
+  const r = "(==|!=|>=|<=|>|<|\\+|-|\\*|/|%)", o = e.match(new RegExp(`\\b${t}\\s*${r}\\s*("[^"]*"|[\\w.]+)`)) ?? e.match(new RegExp(`("[^"]*"|[\\w.]+)\\s*${r}\\s*${t}\\b`));
+  if (!o) return;
+  const s = o[3] ?? o[1];
+  return /^"/.test(s) ? "string" : /^-?\d+$/.test(s) ? "int" : /^-?\d+\.\d+d$/.test(s) ? "decimal" : /^-?\d+\.\d+$/.test(s) ? "float" : s === "true" || s === "false" ? "boolean" : (i = n.find((l) => l.name === s)) == null ? void 0 : i.type;
+}
+function _e(t, e) {
+  const n = Date.now();
+  return { id: "single", title: t, created: n, updated: n, ctx: e, entries: [{ role: "user", text: t, at: n }] };
+}
+function qe(t, e) {
+  var i;
+  const n = [];
+  let r, o = "";
+  for (const l of t.entries) {
+    if (l.role === "user") {
+      const c = n[n.length - 1];
+      if (r && (c == null ? void 0 : c.role) === "user") {
+        const a = (i = r.bindings) == null ? void 0 : i[r.options.findIndex((f) => f.trim().toLowerCase() === l.text.trim().toLowerCase())], b = (a == null ? void 0 : a.kind) === "new" ? ` (already written: ${a.type} ${a.name} = ${a.value};)` : (a == null ? void 0 : a.kind) === "use" ? ` (so write ${a.as} where the request says ${a.name})` : "";
+        c.content += `
+Clarified: ${r.question} → ${l.text}${b}`;
+      } else
+        n.push({ role: "user", content: `${o}Request: ${l.text}` }), o = "";
+      r = void 0;
+      continue;
+    }
+    if (r = l.kind === "question" ? l : void 0, l.kind === "reply" && n.push({ role: "assistant", content: JSON.stringify({ thought: "An answer in words.", actions: [{ tool: "say", text: l.text }] }) }), l.kind === "edits") {
+      const c = l.edits.flatMap((a) => a.op === "edit" ? a.edits.map((b) => b.newText.trim()) : []).join(`
+`);
+      o += l.outcome === "discarded" ? `Earlier in this thread you wrote this, and the user discarded it:
+${c}
+` : `Earlier in this thread you added this, and it is in the file now:
+${c}
+`;
+    }
+  }
+  const s = [...n].reverse().find((l) => l.role === "user");
+  return s && (s.content = `${e}
+${s.content}`), n;
+}
+function Ee(t) {
   return `You add code to a Ballerina program by choosing actions; the editor writes the Ballerina from them.
 Answer only with JSON: {"thought": "<one short sentence>", "actions": [<action>, ...]}.
 
 Actions:
-${Y}
+${ue}
 
 ${t.map((e) => e.text).join(`
 
@@ -374,121 +464,157 @@ ${t.map((e) => e.text).join(`
 Rules:
 - Do exactly what the request asks, nothing more: no extra variables, functions or prints it does not ask for.
 - Use the variables that already exist; never add one with the same name. Call the functions listed with name(args).
+- If the request names a variable or function that is not listed, write the code with that name anyway: the editor asks the
+  user what it is. Use ask only when the request can mean two different things; never ask about something the code shows
+  (types, values, which variables exist) or that the request says.
+- When the user asks a question about the code instead of asking for code, answer with one say action.
+- After the user answers, do what the request asked, using the answer.
 - Expressions are Ballerina: string literals in double quotes, numbers as they are.
-- If the request cannot be done with these actions, answer with no actions.`;
+- If the request cannot be done with these actions, answer with a say action explaining why.`;
 }
-function ie(t, e) {
-  const n = t.function ? `In function ${N(t.function)}` : "At module level (outside any function)", r = t.anchor ? t.inside ? `, inside the block of: ${t.anchor}` : `, after: ${t.anchor}` : "", a = t.functions.filter((i) => {
-    var o;
-    return i.name !== "main" && i.name !== ((o = t.function) == null ? void 0 : o.name);
+function Te(t, e) {
+  const n = t.function ? `In function ${J(t.function)}` : "At module level (outside any function)", r = t.anchor ? t.inside ? `, inside the block of: ${t.anchor}` : `, after: ${t.anchor}` : "", o = t.functions.filter((s) => {
+    var i;
+    return s.name !== "main" && s.name !== ((i = t.function) == null ? void 0 : i.name);
   });
   return `${n}${r}
-Variables that already exist (use them; never add them again): ${B(e)}
-Functions you can call: ${a.length ? a.map(N).join("; ") : "none"}`;
+Variables that already exist (use them; never add them again): ${X(e)}
+Functions you can call: ${o.length ? o.map(J).join("; ") : "none"}`;
 }
-const B = (t) => t.length ? t.map((e) => `${e.type} ${e.name}`).join(", ") : "none";
-class M extends Error {
+const X = (t) => t.length ? t.map((e) => `${e.type} ${e.name}`).join(", ") : "none";
+class z extends Error {
   constructor(e, n, r) {
     super(n), this.code = e, this.data = r;
   }
 }
-function oe(t, e) {
+function Ae(t, e) {
   const n = JSON.parse(t.open("demo/agent", JSON.stringify(e)));
-  if (n.error) throw new M(n.error.code, n.error.message);
+  if (n.error) throw new z(n.error.code, n.error.message);
   return {
-    handle(r, a) {
-      const i = JSON.parse(t.handle(r, JSON.stringify(a ?? null)));
-      if (i.error) throw new M(i.error.code, i.error.message, i.error.data);
-      return i.result;
+    handle(r, o) {
+      const s = JSON.parse(t.handle(r, JSON.stringify(o ?? null)));
+      if (s.error) throw new z(s.error.code, s.error.message, s.error.data);
+      return s.result;
     },
     files: () => JSON.parse(t.files())
   };
 }
-const S = "main.bal";
-async function ae(t) {
+const N = "main.bal", je = 6;
+async function Oe(t) {
   var n, r;
   const e = [];
-  for (const a of t.tasks) {
+  for (const o of t.tasks) {
     (n = t.signal) == null || n.throwIfAborted();
-    const i = await se(t.model, a, t.engine, t.signal);
-    e.push(i), (r = t.onResult) == null || r.call(t, i, e.length);
+    const s = await Se(t.model, o, t.engine, t.signal);
+    e.push(s), (r = t.onResult) == null || r.call(t, s, e.length);
   }
-  return ce(t.model.id, e);
+  return Ie(t.model.id, e);
 }
-async function se(t, e, n, r) {
-  const a = { id: e.id, group: e.group }, i = n({ [S]: e.source });
-  let o;
-  try {
-    o = le(i, e);
-  } catch (u) {
-    return { ...a, pass: !1, failure: `bad task: ${u.message}`, added: "" };
-  }
+async function Se(t, e, n, r) {
+  var h, m;
+  const o = { id: e.id, group: e.group, asked: [] };
   let s;
   try {
-    s = await R({ model: t, engine: i, prompt: e.prompt, ctx: o, signal: r });
+    s = Ce(n({ [N]: e.source }), e);
+  } catch (u) {
+    return { ...o, pass: !1, failure: `bad task: ${u.message}`, added: "" };
+  }
+  const i = _e(e.prompt, s), l = { rounds: 0, outcomes: [], answers: [], badAnswers: 0, promptTokens: 0, completionTokens: 0, ms: 0 };
+  let c;
+  const a = [];
+  let b = 0;
+  try {
+    for (let u = 0; u < je; u++) {
+      const p = await Q({ model: t, engine: n({ [N]: i.ctx.text }), thread: i, signal: r });
+      if (l.rounds += p.rounds, l.outcomes.push(...p.outcomes), l.answers.push(...p.answers), l.badAnswers += p.badAnswers, l.promptTokens += p.promptTokens, l.completionTokens += p.completionTokens, l.ms += p.ms, c = p, p.turn.kind === "edits" && b < (((h = e.followUps) == null ? void 0 : h.length) ?? 0)) {
+        a.push(...G(p.turn.edits));
+        const T = Date.now();
+        i.entries.push({ role: "agent", kind: "edits", summary: p.turn.summary, edits: p.turn.edits, outcome: "added", at: T }, { role: "user", text: e.followUps[b++], at: T }), i.ctx = { ...ie(i.ctx, p.turn.edits), text: p.text };
+        continue;
+      }
+      if (p.turn.kind !== "question") break;
+      o.asked.push(`${p.turn.question} [${p.turn.options.join(" | ")}]`);
+      const k = (m = e.answers) == null ? void 0 : m[o.asked.length - 1];
+      if (!k) break;
+      const j = Date.now();
+      i.entries.push({ role: "agent", kind: "question", question: p.turn.question, options: p.turn.options, bindings: p.turn.bindings, at: j }, { role: "user", text: k, at: j });
+    }
   } catch (u) {
     if (r != null && r.aborted) throw u;
-    return { ...a, pass: !1, failure: `agent error: ${u.message}`, added: "" };
+    return { ...o, pass: !1, failure: `agent error: ${u.message}`, added: "", report: l };
   }
-  const { edits: l, text: h, ...g } = s, m = l.flatMap((u) => u.op === "edit" ? u.edits : []), p = m.map((u) => u.newText).join("").split(`
-`).map((u) => u.trim().replace(/\s+/g, " ")).filter(Boolean), c = (u) => ({ ...a, pass: !u, failure: u, added: p.join(`
-`), report: g });
-  if (m.length === 0) return c("added nothing");
-  if (m.some((u) => u.range.start.line !== u.range.end.line || u.range.start.column !== u.range.end.column))
-    return c("changed existing code");
-  const w = n({ [S]: h }).handle("module.diagnostics", {}).filter((u) => u.severity === "error" && !/^unused variable/.test(u.message));
-  if (w.length) return c(`does not compile: ${w[0].message}`);
-  for (const u of e.expect) {
-    const d = new RegExp(u, "m");
-    if (!p.some((y) => d.test(y))) return c(`missing /${u}/`);
+  const f = c.turn;
+  if (f.kind === "question") return { ...o, pass: !1, failure: `asked: ${o.asked[o.asked.length - 1]}`, added: "", report: l };
+  if (e.asks && o.asked.length === 0)
+    return { ...o, pass: !1, failure: "did not ask", added: f.kind === "reply" ? f.text : "", report: l };
+  if (e.reply) {
+    if (f.kind !== "reply") return { ...o, pass: !1, failure: "wrote code instead of answering", added: "", report: l };
+    const u = e.reply.find((p) => !new RegExp(p, "i").test(f.text));
+    return { ...o, pass: !u, failure: u && `reply missing /${u}/`, added: f.text, report: l };
+  }
+  if (f.kind === "reply") return { ...o, pass: !1, failure: `added nothing${a.length ? " after a follow-up" : ""}: ${f.text.slice(0, 120)}`, added: a.join(`
+`), report: l };
+  const d = f.edits.flatMap((u) => u.op === "edit" ? u.edits : []), x = [...a, ...G(f.edits)], v = (u) => ({ ...o, pass: !u, failure: u, added: x.join(`
+`), report: l });
+  if (d.some((u) => u.range.start.line !== u.range.end.line || u.range.start.column !== u.range.end.column))
+    return v("changed existing code");
+  const _ = n({ [N]: c.text }).handle("module.diagnostics", {}).filter((u) => u.severity === "error" && !/^unused variable/.test(u.message));
+  if (_.length) return v(`does not compile: ${_[0].message}`);
+  for (const u of e.expect ?? []) {
+    const p = new RegExp(u, "m");
+    if (!x.some((k) => p.test(k))) return v(`missing /${u}/`);
   }
   for (const u of e.reject ?? [])
-    if (p.some((d) => new RegExp(u).test(d))) return c(`has /${u}/`);
-  return c();
+    if (x.some((p) => new RegExp(u).test(p))) return v(`has /${u}/`);
+  return v();
 }
-function le(t, e) {
-  const n = W(t.handle("module.outline", { statements: !0 }), e.at);
+function G(t) {
+  return t.flatMap((e) => e.op === "edit" ? e.edits : []).map((e) => e.newText).join("").split(`
+`).map((e) => e.trim().replace(/\s+/g, " ")).filter(Boolean);
+}
+function Ce(t, e) {
+  const n = ee(t.handle("module.outline", { statements: !0 }), e.at);
   if (!n) throw new Error(`no statement with "${e.at}"`);
-  const r = e.where ?? "after", a = r === "inside" ? n.span.start.line : n.span.end.line, o = e.source.split(`
+  const r = e.where ?? "after", o = r === "inside" ? n.span.start.line : n.span.end.line, i = e.source.split(`
 `)[n.span.start.line].match(/^\s*/)[0] + (r === "inside" ? "    " : "");
-  return { file: S, text: e.source, mode: "insert", where: r, statement: n.span, line: a, indent: o };
+  return { file: N, text: e.source, mode: "insert", where: r, statement: n.span, line: o, indent: i };
 }
-function W(t, e) {
+function ee(t, e) {
   for (const n of t) {
     if (n.kind === "statement" && (n.source ?? "").split(`
 `)[0].includes(e)) return n;
-    const r = W(n.children ?? [], e);
+    const r = ee(n.children ?? [], e);
     if (r) return r;
   }
 }
-function ce(t, e) {
-  var i;
+function Ie(t, e) {
+  var s;
   const n = {};
-  for (const o of e) {
-    const s = n[i = o.group] ?? (n[i] = { passed: 0, total: 0 });
-    s.total++, o.pass && s.passed++;
+  for (const i of e) {
+    const l = n[s = i.group] ?? (n[s] = { passed: 0, total: 0 });
+    l.total++, i.pass && l.passed++;
   }
-  const r = e.filter((o) => o.report), a = (o) => r.length ? r.reduce((s, l) => s + o(l), 0) / r.length : 0;
+  const r = e.filter((i) => i.report), o = (i) => r.length ? r.reduce((l, c) => l + i(c), 0) / r.length : 0;
   return {
     model: t,
-    passed: e.filter((o) => o.pass).length,
+    passed: e.filter((i) => i.pass).length,
     total: e.length,
     byGroup: n,
-    avgMs: Math.round(a((o) => o.report.ms)),
-    avgRounds: +a((o) => o.report.rounds).toFixed(2),
-    avgCompletionTokens: Math.round(a((o) => o.report.completionTokens)),
-    badAnswers: r.reduce((o, s) => o + s.report.badAnswers, 0),
+    avgMs: Math.round(o((i) => i.report.ms)),
+    avgRounds: +o((i) => i.report.rounds).toFixed(2),
+    avgCompletionTokens: Math.round(o((i) => i.report.completionTokens)),
+    badAnswers: r.reduce((i, l) => i + l.report.badAnswers, 0),
     results: e
   };
 }
-const b = `import ballerina/io;
+const w = `import ballerina/io;
 
 public function main() {
     int x = 5;
     string name = "bob";
     io:println(x, name);
 }
-`, _ = `import ballerina/io;
+`, $ = `import ballerina/io;
 
 public function main() {
     int quantity = 3;
@@ -498,14 +624,14 @@ public function main() {
     int[] scores = [70, 45, 90];
     io:println(quantity, price, customer, member, scores);
 }
-`, ue = `function isAdult(int age) returns boolean {
+`, Ne = `function isAdult(int age) returns boolean {
     boolean adult = age >= 18;
     return adult;
 }
 
 public function main() {
 }
-`, H = `import ballerina/io;
+`, F = `import ballerina/io;
 
 public function main() {
     int total = 120;
@@ -513,7 +639,7 @@ public function main() {
         io:println("big");
     }
 }
-`, L = `function add(int a, int b) returns int {
+`, K = `function add(int a, int b) returns int {
     return a + b;
 }
 
@@ -522,122 +648,134 @@ public function main() {
     int y = add(x, 2);
     _ = y;
 }
-`, J = [
+`, V = [
   // Variables
-  { id: "var-age", group: "variable", prompt: "a variable for the user's age, 18", source: b, at: "int x = 5;", expect: ["int \\w+ = 18;"] },
-  { id: "var-greeting", group: "variable", prompt: 'store the greeting "Hello"', source: b, at: "int x = 5;", expect: ['string \\w+ = "Hello";'] },
-  { id: "var-flag", group: "variable", prompt: "a flag saying the order is paid, true", source: b, at: "string name", expect: ["boolean \\w+ = true;"] },
-  { id: "var-double", group: "variable", prompt: "a variable that is twice x", source: b, at: "string name", expect: ["int \\w+ = (x \\* 2|2 \\* x|x \\+ x);"] },
-  { id: "var-total", group: "variable", prompt: "the total cost: quantity times price", source: _, at: "int[] scores", expect: ["decimal \\w+ = (quantity \\* price|price \\* quantity|<decimal>quantity \\* price|price \\* <decimal>quantity);"] },
-  { id: "var-count", group: "variable", prompt: "how many scores there are", source: _, at: "int[] scores", expect: ["int \\w+ = scores\\.length\\(\\);"] },
-  { id: "var-list", group: "variable", prompt: "a list of three city names: Colombo, Kandy, Galle", source: b, at: "int x = 5;", expect: ['string\\[\\] \\w+ = \\["Colombo", "Kandy", "Galle"\\];'] },
-  { id: "var-greet-name", group: "variable", prompt: "a message saying hello to name", source: b, at: "string name", expect: ['string \\w+ = "[Hh]ello,? ?" \\+ name;'] },
-  { id: "var-counter", group: "variable", prompt: "a counter starting at zero", source: b, at: "int x = 5;", expect: ["int \\w+ = 0;"] },
-  { id: "var-assign", group: "variable", prompt: "set x to 10", source: b, at: "string name", expect: ["^x = 10;"], reject: ["int x"] },
+  { id: "var-age", group: "variable", prompt: "a variable for the user's age, 18", source: w, at: "int x = 5;", expect: ["int \\w+ = 18;"] },
+  { id: "var-greeting", group: "variable", prompt: 'store the greeting "Hello"', source: w, at: "int x = 5;", expect: ['string \\w+ = "Hello";'] },
+  { id: "var-flag", group: "variable", prompt: "a flag saying the order is paid, true", source: w, at: "string name", expect: ["boolean \\w+ = true;"] },
+  { id: "var-double", group: "variable", prompt: "a variable that is twice x", source: w, at: "string name", expect: ["int \\w+ = (x \\* 2|2 \\* x|x \\+ x);"] },
+  { id: "var-total", group: "variable", prompt: "the total cost: quantity times price", source: $, at: "int[] scores", expect: ["decimal \\w+ = (quantity \\* price|price \\* quantity|<decimal>quantity \\* price|price \\* <decimal>quantity);"] },
+  { id: "var-count", group: "variable", prompt: "how many scores there are", source: $, at: "int[] scores", expect: ["int \\w+ = scores\\.length\\(\\);"] },
+  { id: "var-list", group: "variable", prompt: "a list of three city names: Colombo, Kandy, Galle", source: w, at: "int x = 5;", expect: ['string\\[\\] \\w+ = \\["Colombo", "Kandy", "Galle"\\];'] },
+  { id: "var-greet-name", group: "variable", prompt: "a message saying hello to name", source: w, at: "string name", expect: ['string \\w+ = "[Hh]ello,? ?" \\+ name;'] },
+  { id: "var-counter", group: "variable", prompt: "a counter starting at zero", source: w, at: "int x = 5;", expect: ["int \\w+ = 0;"] },
+  { id: "var-assign", group: "variable", prompt: "set x to 10", source: w, at: "string name", expect: ["^x = 10;"], reject: ["int x"] },
   // Ifs
-  { id: "if-greater", group: "if", prompt: 'if x is greater than 3, print "big"', source: b, at: "string name", expect: ["if x > 3 \\{", 'io:println\\("big"\\);'] },
-  { id: "if-equal-string", group: "if", prompt: "if name is admin, print welcome", source: b, at: "string name", expect: ['if name == "admin" \\{', 'io:println\\("[Ww]elcome!?"\\);'] },
-  { id: "if-else", group: "if", prompt: "if x is even print even, otherwise print odd", source: b, at: "string name", expect: ["if x % 2 == 0 \\{", 'io:println\\("even"\\);', "\\} else \\{", 'io:println\\("odd"\\);'] },
-  { id: "if-member", group: "if", prompt: 'when the customer is a member, print "discount"', source: _, at: "int[] scores", expect: ["if member( == true)? \\{", 'io:println\\("discount"\\);'] },
-  { id: "if-empty-list", group: "if", prompt: 'if there are no scores, print "none"', source: _, at: "int[] scores", expect: ["if scores\\.length\\(\\) == 0 \\{", 'io:println\\("none"\\);'] },
-  { id: "if-range", group: "if", prompt: 'if quantity is from 1 to 10 (both included), print "ok"', source: _, at: "int[] scores", expect: ["if quantity >= 1 && quantity <= 10 \\{|if quantity > 0 && quantity < 11 \\{|if quantity >= 1 && quantity < 11 \\{|if quantity > 0 && quantity <= 10 \\{", 'io:println\\("ok"\\);'] },
-  { id: "if-return", group: "if", prompt: "if age is negative, return false", source: ue, at: "boolean adult", where: "after", expect: ["if age < 0 \\{", "return false;"] },
-  { id: "if-inside", group: "if", prompt: "print the total", source: H, at: "if total > 100", where: "inside", expect: ["io:println\\(total\\);"] },
-  { id: "if-nested", group: "if", prompt: 'if total is above 1000, print "huge"', source: H, at: "if total > 100", where: "inside", expect: ["if total > 1000 \\{", 'io:println\\("huge"\\);'] },
-  { id: "if-not", group: "if", prompt: 'if the customer is not a member, print "join us"', source: _, at: "int[] scores", expect: ["if !member|if member == false|if member != true", 'io:println\\("join us"\\);'] },
+  { id: "if-greater", group: "if", prompt: 'if x is greater than 3, print "big"', source: w, at: "string name", expect: ["if x > 3 \\{", 'io:println\\("big"\\);'] },
+  { id: "if-equal-string", group: "if", prompt: "if name is admin, print welcome", source: w, at: "string name", expect: ['if name == "admin" \\{', 'io:println\\("[Ww]elcome!?"\\);'] },
+  { id: "if-else", group: "if", prompt: "if x is even print even, otherwise print odd", source: w, at: "string name", expect: ["if x % 2 == 0 \\{", 'io:println\\("even"\\);', "\\} else \\{", 'io:println\\("odd"\\);'] },
+  { id: "if-member", group: "if", prompt: 'when the customer is a member, print "discount"', source: $, at: "int[] scores", expect: ["if member( == true)? \\{", 'io:println\\("discount"\\);'] },
+  { id: "if-empty-list", group: "if", prompt: 'if there are no scores, print "none"', source: $, at: "int[] scores", expect: ["if scores\\.length\\(\\) == 0 \\{", 'io:println\\("none"\\);'] },
+  { id: "if-range", group: "if", prompt: 'if quantity is from 1 to 10 (both included), print "ok"', source: $, at: "int[] scores", expect: ["if quantity >= 1 && quantity <= 10 \\{|if quantity > 0 && quantity < 11 \\{|if quantity >= 1 && quantity < 11 \\{|if quantity > 0 && quantity <= 10 \\{", 'io:println\\("ok"\\);'] },
+  { id: "if-return", group: "if", prompt: "if age is negative, return false", source: Ne, at: "boolean adult", where: "after", expect: ["if age < 0 \\{", "return false;"] },
+  { id: "if-inside", group: "if", prompt: "print the total", source: F, at: "if total > 100", where: "inside", expect: ["io:println\\(total\\);"] },
+  { id: "if-nested", group: "if", prompt: 'if total is above 1000, print "huge"', source: F, at: "if total > 100", where: "inside", expect: ["if total > 1000 \\{", 'io:println\\("huge"\\);'] },
+  { id: "if-not", group: "if", prompt: 'if the customer is not a member, print "join us"', source: $, at: "int[] scores", expect: ["if !member|if member == false|if member != true", 'io:println\\("join us"\\);'] },
   // Functions
-  { id: "fn-add", group: "function", prompt: "a function that multiplies two integers", source: b, at: "int x = 5;", expect: ["function \\w+\\(int \\w+, int \\w+\\) returns int \\{", "return \\w+ \\* \\w+;"] },
-  { id: "fn-even", group: "function", prompt: "a function isEven that takes an int and returns a boolean", source: b, at: "int x = 5;", expect: ["function isEven\\(int \\w+\\) returns boolean \\{", "return \\w+ % 2 == 0;"] },
-  { id: "fn-greet", group: "function", prompt: 'a function greet that takes a name and returns "Hello, " plus the name', source: b, at: "int x = 5;", expect: ["function greet\\(string \\w+\\) returns string \\{", 'return "Hello, " \\+ \\w+;'] },
-  { id: "fn-area", group: "function", prompt: "a function for the area of a rectangle from its width and height, as floats", source: b, at: "int x = 5;", expect: ["function \\w+\\(float \\w+, float \\w+\\) returns float \\{", "return \\w+ \\* \\w+;"] },
-  { id: "fn-hello", group: "function", prompt: "a function sayHello that prints hello", source: b, at: "int x = 5;", expect: ["function sayHello\\(\\) \\{", 'io:println\\("[Hh]ello!?"\\);'] },
-  { id: "fn-max", group: "function", prompt: "a function max that returns the larger of two ints", source: b, at: "int x = 5;", expect: ["function max\\(int \\w+, int \\w+\\) returns int \\{", "return"] },
+  { id: "fn-add", group: "function", prompt: "a function that multiplies two integers", source: w, at: "int x = 5;", expect: ["function \\w+\\(int \\w+, int \\w+\\) returns int \\{", "return \\w+ \\* \\w+;"] },
+  { id: "fn-even", group: "function", prompt: "a function isEven that takes an int and returns a boolean", source: w, at: "int x = 5;", expect: ["function isEven\\(int \\w+\\) returns boolean \\{", "return \\w+ % 2 == 0;"] },
+  { id: "fn-greet", group: "function", prompt: 'a function greet that takes a name and returns "Hello, " plus the name', source: w, at: "int x = 5;", expect: ["function greet\\(string \\w+\\) returns string \\{", 'return "Hello, " \\+ \\w+;'] },
+  { id: "fn-area", group: "function", prompt: "a function for the area of a rectangle from its width and height, as floats", source: w, at: "int x = 5;", expect: ["function \\w+\\(float \\w+, float \\w+\\) returns float \\{", "return \\w+ \\* \\w+;"] },
+  { id: "fn-hello", group: "function", prompt: "a function sayHello that prints hello", source: w, at: "int x = 5;", expect: ["function sayHello\\(\\) \\{", 'io:println\\("[Hh]ello!?"\\);'] },
+  { id: "fn-max", group: "function", prompt: "a function max that returns the larger of two ints", source: w, at: "int x = 5;", expect: ["function max\\(int \\w+, int \\w+\\) returns int \\{", "return"] },
   // Several steps
-  { id: "combo-var-if", group: "combo", prompt: 'a counter set to 0, and if it is 0 print "empty"', source: b, at: "string name", expect: ["int \\w+ = 0;", "if \\w+ == 0 \\{", 'io:println\\("empty"\\);'] },
-  { id: "combo-if-var", group: "combo", prompt: "if x is more than 2, keep x minus 2 in a variable and print it", source: b, at: "string name", expect: ["if x > 2 \\{", "int \\w+ = x - 2;", "io:println\\(\\w+\\);"] },
-  { id: "combo-call", group: "combo", prompt: "a variable holding add of y and 10", source: L, at: "int y = add", expect: ["int \\w+ = add\\(y, 10\\);"] },
-  { id: "combo-fn-use", group: "combo", prompt: "a function square of an int, and a variable with the square of x", source: L, at: "int y = add", expect: ["function square\\(int \\w+\\) returns int \\{", "return \\w+ \\* \\w+;", "int \\w+ = square\\(x\\);"] }
-], de = "Qwen3.5-2B-q4f16_1-MLC";
-async function pe(t, e) {
+  { id: "combo-var-if", group: "combo", prompt: 'a counter set to 0, and if it is 0 print "empty"', source: w, at: "string name", expect: ["int \\w+ = 0;", "if \\w+ == 0 \\{", 'io:println\\("empty"\\);'] },
+  { id: "combo-if-var", group: "combo", prompt: "if x is more than 2, keep x minus 2 in a variable and print it", source: w, at: "string name", expect: ["if x > 2 \\{", "int \\w+ = x - 2;", "io:println\\(\\w+\\);"] },
+  { id: "combo-call", group: "combo", prompt: "a variable holding add of y and 10", source: K, at: "int y = add", expect: ["int \\w+ = add\\(y, 10\\);"] },
+  // Asking first: the request names something that does not exist, or is vague
+  { id: "ask-unknown-var", group: "ask", prompt: 'if a is greater than 10, print "big"', source: w, at: "string name", asks: !0, answers: ["a new int variable a = 0"], expect: ["int a = 0;", "if a > 10 \\{", 'io:println\\("big"\\);'] },
+  { id: "ask-unknown-operand", group: "ask", prompt: "add b to x and keep it in total", source: w, at: "string name", asks: !0, answers: ["b is a new int variable, 5"], expect: ["int b = 5;", "int total = (x \\+ b|b \\+ x);"] },
+  { id: "ask-unknown-fn", group: "ask", prompt: "keep the tax of the price in a variable", source: $, at: "int[] scores", asks: !0, answers: ["the tax is 10% of the price: price * 0.1d"], expect: ["decimal \\w+ = price \\* 0\\.1d;"] },
+  { id: "ask-pick-existing", group: "ask", prompt: 'if the counter is above 5, print "many"', source: w, at: "string name", asks: !0, answers: ["the variable x"], expect: ["if x > 5 \\{", 'io:println\\("many"\\);'] },
+  { id: "ask-vague", group: "ask", prompt: 'if the discount applies, print "yes"', source: $, at: "int[] scores", asks: !0, answers: ["when the customer is a member"], expect: ["if member( == true)? \\{", 'io:println\\("yes"\\);'] },
+  // Questions about the code: an answer in words
+  { id: "chat-scores", group: "chat", prompt: "what does the variable scores hold?", source: $, at: "int[] scores", reply: ["70|45|90|list|array|int\\[\\]"] },
+  { id: "chat-scope", group: "chat", prompt: "which variables can I use here?", source: w, at: "string name", reply: ["\\bx\\b", "\\bname\\b"] },
+  // Follow-ups in the same thread, after the first code is added
+  { id: "thread-print", group: "thread", prompt: "a variable total, the sum of x and 10", source: w, at: "string name", followUps: ["now print total"], expect: ["int total = (x \\+ 10|10 \\+ x);", "io:println\\(total\\);"] },
+  { id: "thread-if", group: "thread", prompt: "a counter set to 0", source: w, at: "string name", followUps: ['if the counter is 0, print "empty"'], expect: ["int counter = 0;", "if counter == 0 \\{", 'io:println\\("empty"\\);'] },
+  { id: "combo-fn-use", group: "combo", prompt: "a function square of an int, and a variable with the square of x", source: K, at: "int y = add", expect: ["function square\\(int \\w+\\) returns int \\{", "return \\w+ \\* \\w+;", "int \\w+ = square\\(x\\);"] }
+], Le = "Qwen3.5-2B-q4f16_1-MLC";
+async function Me(t, e) {
   if (!("gpu" in navigator)) throw new Error("Generate with AI needs WebGPU: a recent Chrome or Edge, or Safari 26.");
   const { CreateMLCEngine: n } = await import("./nbalc-index-D4WopWI9.js");
   let r;
   try {
     r = await n(t, { initProgressCallback: e });
-  } catch (a) {
-    const i = a instanceof Error ? a.message : String(a);
-    throw new Error(/Cache|quota|network/i.test(i) ? `The model could not be downloaded and kept (it needs about 1.5 GB of free disk space for the browser): ${i}` : `The model could not be loaded: ${i}`);
+  } catch (o) {
+    const s = o instanceof Error ? o.message : String(o);
+    throw new Error(/Cache|quota|network/i.test(s) ? `The model could not be downloaded and kept (it needs about 1.5 GB of free disk space for the browser): ${s}` : `The model could not be loaded: ${s}`);
   }
   return {
     id: `${t} (WebLLM)`,
-    async complete(a, i = {}) {
-      var s, l, h, g, m;
-      const o = () => r.interruptGenerate();
-      (s = i.signal) == null || s.addEventListener("abort", o, { once: !0 });
+    async complete(o, s = {}) {
+      var l, c, a, b, f;
+      const i = () => r.interruptGenerate();
+      (l = s.signal) == null || l.addEventListener("abort", i, { once: !0 });
       try {
-        const p = await r.chat.completions.create({
-          messages: a,
+        const d = await r.chat.completions.create({
+          messages: o,
           temperature: 0,
-          max_tokens: i.maxTokens ?? 512,
-          response_format: i.schema ? { type: "json_object", schema: JSON.stringify(i.schema) } : void 0,
+          max_tokens: s.maxTokens ?? 512,
+          response_format: s.schema ? { type: "json_object", schema: JSON.stringify(s.schema) } : void 0,
           extra_body: { enable_thinking: !1 }
         });
-        return (l = i.signal) == null || l.throwIfAborted(), { text: p.choices[0].message.content ?? "", promptTokens: (h = p.usage) == null ? void 0 : h.prompt_tokens, completionTokens: (g = p.usage) == null ? void 0 : g.completion_tokens };
+        return (c = s.signal) == null || c.throwIfAborted(), { text: d.choices[0].message.content ?? "", promptTokens: (a = d.usage) == null ? void 0 : a.prompt_tokens, completionTokens: (b = d.usage) == null ? void 0 : b.completion_tokens };
       } finally {
-        (m = i.signal) == null || m.removeEventListener("abort", o);
+        (f = s.signal) == null || f.removeEventListener("abort", i);
       }
     }
   };
 }
-const U = self, T = (t) => U.postMessage(t);
-let $, me, A;
-const O = /* @__PURE__ */ new Map();
-function fe() {
-  return me ?? (me = (async () => {
-    const t = $.engineBase.endsWith("/") ? $.engineBase : $.engineBase + "/", e = await import(
+const te = self, C = (t) => te.postMessage(t);
+let A, Re, I;
+const U = /* @__PURE__ */ new Map();
+function We() {
+  return Re ?? (Re = (async () => {
+    const t = A.engineBase.endsWith("/") ? A.engineBase : A.engineBase + "/", e = await import(
       /* @vite-ignore */
       t + "nb_engine_wasm.js"
     );
     return await e.default(t + "nb_engine_wasm_bg.wasm"), e;
   })());
 }
-function he(t) {
-  const e = $.model;
-  return A ?? (A = "baseUrl" in e ? Promise.resolve(z(e)) : pe(e.webllm ?? de, (n) => t({ kind: "status", text: `Loading the model… ${Math.round(n.progress * 100)}%` }))), A.catch(() => A = void 0), A;
+function He(t) {
+  const e = A.model;
+  return I ?? (I = "baseUrl" in e ? Promise.resolve(re(e)) : Me(e.webllm ?? Le, (n) => t({ kind: "status", text: `Loading the model… ${Math.round(n.progress * 100)}%` }))), I.catch(() => I = void 0), I;
 }
-U.onmessage = async (t) => {
-  var i;
+te.onmessage = async (t) => {
+  var s;
   const e = t.data;
   if (e.type === "init") {
-    $ = e;
+    A = e;
     return;
   }
   if (e.type === "cancel") {
-    (i = O.get(e.id)) == null || i.abort();
+    (s = U.get(e.id)) == null || s.abort();
     return;
   }
   const n = e.id, r = new AbortController();
-  O.set(n, r);
-  const a = (o) => T({ type: "event", id: n, event: o });
+  U.set(n, r);
+  const o = (i) => C({ type: "event", id: n, event: i });
   try {
-    if (!$) throw new Error("the agent worker has no configuration");
-    const [o, s] = await Promise.all([fe(), he(a)]), l = (h) => oe(new o.WasmEngine(), h);
-    if (e.type === "run") {
-      const h = await R({ model: s, engine: l({ [e.ctx.file]: e.ctx.text }), prompt: e.prompt, ctx: e.ctx, onEvent: a, signal: r.signal });
-      T({ type: "done", id: n, edits: h.edits });
+    if (!A) throw new Error("the agent worker has no configuration");
+    const [i, l] = await Promise.all([We(), He(o)]), c = (a) => Ae(new i.WasmEngine(), a);
+    if (e.type === "turn") {
+      const { ctx: a } = e.thread, b = await Q({ model: l, engine: c({ [a.file]: a.text }), thread: e.thread, onEvent: o, signal: r.signal });
+      C({ type: "done", id: n, turn: b.turn });
     } else if (e.type === "eval") {
-      const h = e.only, g = h ? J.filter((p) => h.some((c) => p.id.startsWith(c))) : J, m = await ae({
-        model: s,
-        tasks: g,
-        engine: l,
+      const a = e.only, b = a ? V.filter((d) => a.some((x) => d.id.startsWith(x))) : V, f = await Oe({
+        model: l,
+        tasks: b,
+        engine: c,
         signal: r.signal,
-        onResult: (p, c) => T({ type: "evalResult", id: n, result: p, done: c, total: g.length })
+        onResult: (d, x) => C({ type: "evalResult", id: n, result: d, done: x, total: b.length })
       });
-      T({ type: "done", id: n, summary: m });
+      C({ type: "done", id: n, summary: f });
     }
-  } catch (o) {
-    T({ type: "error", id: n, message: r.signal.aborted ? "cancelled" : o instanceof Error ? o.message : String(o) });
+  } catch (i) {
+    C({ type: "error", id: n, message: r.signal.aborted ? "cancelled" : i instanceof Error ? i.message : String(i) });
   } finally {
-    O.delete(n);
+    U.delete(n);
   }
 };
