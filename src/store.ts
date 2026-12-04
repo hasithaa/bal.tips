@@ -1,12 +1,11 @@
-// Projects, kept in this browser (localStorage): an example's working copy
-// (made on its first edit; Reset puts the example back) or a project of
-// one's own.
+// Projects, kept in this browser (localStorage): each started blank or from
+// an example (a scaffold).
 import type { ProjectFile } from './examples';
 
 export interface Project {
   id: string;
   name: string;
-  /** The example it is a copy of. */
+  /** The example it was started from. */
   example?: string;
   files: ProjectFile[];
   created: number;
@@ -41,9 +40,6 @@ export function projects(): Project[] {
 }
 
 export const projectById = (id: string) => read().projects.find((p) => p.id === id);
-
-/** The user's copy of an example. */
-export const copyOf = (example: string) => read().projects.find((p) => p.example === example);
 
 export function save(p: Project): void {
   const s = read();

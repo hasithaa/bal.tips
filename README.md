@@ -1,8 +1,8 @@
 # bal.tips: Ballerina by example, in a live editor
 
 The site is a full-window editor for Ballerina projects, kept in the
-reader's browser (local storage). Each example is a project in
-`examples/<id>/`:
+reader's browser (local storage). Each example is a scaffold in
+`examples/<id>/`; opening one starts a new project from it:
 
 - `README.md`: the title (`# …`), a one-line summary, the explanation, and an
   `## Output` section whose code block is what a run prints;
@@ -14,8 +14,9 @@ reader's browser (local storage). Each example is a project in
 shows `main.bal` with its README at the right, or with the project map when
 it has no README: its entry points (services and their resources, listeners,
 `main`), its functions in layers by who calls whom, and the connections and
-modules they use, each box going to its code. Project map shows it any time. Editing an example makes the reader's own
-copy; New project starts a blank one.
+modules they use, each box going to its code. Project map shows it any time.
+New project starts a blank one. Run runs `main` and, when the README has an
+`## Output` section, says whether the output matches it.
 
 The statement palette's "Generate with AI" runs nbalc's in-browser agent: a
 worker (`public/nbalc/nbalc-agent-worker.js`) with a small model (Qwen3.5 2B on

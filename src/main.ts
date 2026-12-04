@@ -1,9 +1,10 @@
-// bal.tips: a full-window editor for Ballerina projects. Each example is a
-// project (README.md, Ballerina.toml, main.bal…); opening one shows its
-// main.bal (or service.bal), with its README at the right, or the project
-// map when it has none (Project map shows it any time). The explorer (left) has the project's files and
-// the projects kept in this browser; Examples (right) loads an example.
-// Routes: #/example/<id>, #/project/<id>.
+// bal.tips: a full-window editor for Ballerina projects kept in this browser.
+// Each example is a scaffold (README.md, Ballerina.toml, main.bal…): opening
+// one starts a new project from it. A project shows its main.bal (or
+// service.bal), with its README at the right, or the project map when it has
+// none (Project map shows it any time). The explorer (left) has the project's
+// files and the projects; Examples (right) starts one from an example.
+// Routes: #/example/<id> (makes the project, then goes to it), #/project/<id>.
 import './style.css';
 import { categories, exampleById, examples, fileOrder, type Example, type ProjectFile } from './examples';
 import { outputOf, render, titleOf } from './markdown';
@@ -32,7 +33,6 @@ function blank(name: string): ProjectFile[] {
   ];
 }
 
-type Route = { kind: 'example'; example: Example } | { kind: 'project'; project: store.Project };
 /** What the pane beside the code shows. */
 type Side = { kind: 'readme'; editing: boolean } | { kind: 'overview' } | { kind: 'file'; path: string } | null;
 
@@ -57,7 +57,6 @@ const runButton = button('▶ Run', 'btn primary', 'Run main (Ctrl/Cmd+Enter)');
 
 const fileList = h('nav', { class: 'files', 'aria-label': 'Files' });
 const addFileButton = button('+ File', 'btn small');
-const resetButton = button('Reset to example', 'btn small');
 const renameButton = button('Rename', 'btn small');
 const deleteButton = button('Delete', 'btn small danger');
 const mine = h('nav', { class: 'list', 'aria-label': 'My projects' });
@@ -74,7 +73,7 @@ const out = h('pre', { class: 'out', 'aria-live': 'polite' });
 
 const search = h('input', { type: 'search', placeholder: 'Search examples', 'aria-label': 'Search examples' });
 const exampleList = h('nav', { class: 'list', 'aria-label': 'Examples' });
-const drawer = h('aside', { class: 'drawer', hidden: '' }, h('div', { class: 'pane-head' }, h('span', {}, 'Examples'), h('span', { class: 'grow' }), closeButton(() => toggleDrawer(false), 'Close the examples')), h('div', { class: 'drawer-body' }, search, exampleList));
+const drawer = h('aside', { class: 'drawer', hidden: '' }, h('div', { class: 'pane-head' }, h('span', {}, 'Examples'), h('span', { class: 'grow' }), closeButton(() => toggleDrawer(false), 'Close the examples')), h('div', { class: 'drawer-body' }, h('p', { class: 'empty' }, 'Opening an example starts a new project from it.'), search, exampleList));
 
 function closeButton(onclick: () => void, label: string): HTMLButtonElement {
   const b = h('button', { class: 'x', type: 'button', 'aria-label': label, title: label }, '×');
@@ -97,7 +96,7 @@ document.getElementById('app')!.append(
     h('aside', { class: 'explorer' },
       h('div', { class: 'section-head' }, h('h2', {}, 'Project'), h('span', { class: 'grow' }), addFileButton),
       fileList,
-      h('div', { class: 'actions' }, resetButton, renameButton, deleteButton),
+      h('div', { class: 'actions' }, renameButton, deleteButton),
       h('div', { class: 'section-head' }, h('h2', {}, 'My projects')),
       mine,
     ),
@@ -108,7 +107,7 @@ document.getElementById('app')!.append(
 
 // ── State ──────────────────────────────────────────────────────────────────
 
-let route: Route | null = null;
+let route: store.Project | null = null;
 /** The open project's files, as last loaded or saved. */
 let files: ProjectFile[] = [];
 /** The .bal file in the editor. */
@@ -116,44 +115,44 @@ let codePath = '';
 let side: Side = null;
 let editor: EditorHandle | null = null;
 
-function parse(): Route {
-  const [, kind, id] = location.hash.split('/');
-  if (kind === 'project') {
-    const project = store.projectById(id ?? '');
-    if (project) return { kind: 'project', project };
-  }
-  return { kind: 'example', example: exampleById(id ?? '') ?? examples[0] };
+/** `title`, or `title (2)`, … : a name no project has. */
+function freeName(title: string): string {
+  const taken = new Set(store.projects().map((p) => p.name));
+  let name = title;
+  for (let k = 2; taken.has(name); k++) name = `${title} (${k})`;
+  return name;
 }
 
-/** A route's files: a project's, or the example's (the user's copy when changed; files the copy lacks come from the example). */
-function filesOf(r: Route): ProjectFile[] {
-  if (r.kind === 'project') return [...r.project.files].sort(fileOrder);
-  const copy = store.copyOf(r.example.id)?.files;
-  if (!copy) return r.example.files.map((f) => ({ ...f }));
-  return [...copy, ...r.example.files.filter((f) => !copy.some((c) => c.path === f.path))].sort(fileOrder);
+/** A new project from an example: its files as they are. */
+function fromExample(e: Example): store.Project {
+  return store.newProject(freeName(e.title), e.files.map((f) => ({ ...f })), e.id);
+}
+
+/** The project to open: the route's; an example's new project; else the last one, or one from the first example. */
+function parse(): store.Project {
+  const [, kind, id] = location.hash.split('/');
+  let project = kind === 'project' ? store.projectById(id ?? '') : undefined;
+  if (!project && kind === 'example') {
+    const e = exampleById(id ?? '');
+    if (e) project = fromExample(e);
+  }
+  project ??= store.projects()[0] ?? fromExample(examples[0]);
+  const hash = `#/project/${project.id}`;
+  if (location.hash !== hash) history.replaceState(null, '', hash);
+  return project;
 }
 
 const bal = () => files.filter((f) => isBal(f.path));
 const readme = () => files.find((f) => f.path === 'README.md');
 
-/** Saves `next` as the open project's files: the project, or the example's copy (made on the first change). */
+/** Saves `next` as the open project's files. */
 function save(next: ProjectFile[]): void {
   next = [...next].sort(fileOrder);
   if (!route || same(next, files)) return;
   files = next;
-  if (route.kind === 'project') {
-    route.project.files = next;
-    store.save(route.project);
-  } else {
-    const copy = store.copyOf(route.example.id);
-    if (copy) {
-      copy.files = next;
-      store.save(copy);
-    } else store.newProject(route.example.title, next, route.example.id);
-  }
-  renderHead();
+  route.files = next;
+  store.save(route);
   renderFiles();
-  renderExamples();
 }
 
 /** The editor's .bal files changed. */
@@ -169,14 +168,10 @@ function setFile(path: string, content: string): void {
 
 function renderHead(): void {
   if (!route) return;
-  const r = route;
-  const copy = r.kind === 'example' ? store.copyOf(r.example.id) : null;
-  const name = r.kind === 'example' ? r.example.title : r.project.name;
-  projectTitle.textContent = name;
-  state.textContent = r.kind === 'project' ? 'Saved in this browser' : copy ? 'Example · your copy, saved in this browser' : 'Example · a change makes your own copy';
-  document.title = `${name} · bal.tips`;
-  resetButton.hidden = !(r.kind === 'example' && copy);
-  renameButton.hidden = deleteButton.hidden = r.kind !== 'project';
+  const from = route.example ? exampleById(route.example) : undefined;
+  projectTitle.textContent = route.name;
+  state.textContent = from ? `Saved in this browser · from the example ${from.title}` : 'Saved in this browser';
+  document.title = `${route.name} · bal.tips`;
   aboutButton.classList.toggle('on', side?.kind === 'overview');
 }
 
@@ -197,8 +192,8 @@ function renderFiles(): void {
       return a;
     }),
   );
-  const current = route?.kind === 'project' ? route.project.id : null;
-  const own = store.projects().filter((p) => !p.example);
+  const current = route?.id ?? null;
+  const own = store.projects();
   mine.replaceChildren(
     ...own.map((p) => {
       const a = h('a', { href: `#/project/${p.id}` }, p.name);
@@ -206,7 +201,6 @@ function renderFiles(): void {
       return a;
     }),
   );
-  if (!own.length) mine.append(h('p', { class: 'empty' }, 'New project starts one. Examples you change are kept too (marked • under Examples).'));
 }
 
 function renderCodeHead(): void {
@@ -347,7 +341,6 @@ function overviewView(): Node[] {
 
 function renderExamples(): void {
   const q = search.value.trim().toLowerCase();
-  const current = route?.kind === 'example' ? route.example.id : null;
   exampleList.replaceChildren();
   for (const c of categories()) {
     const items = examples.filter((e) => e.category === c && (!q || `${e.title} ${e.summary}`.toLowerCase().includes(q)));
@@ -355,8 +348,6 @@ function renderExamples(): void {
     exampleList.append(h('h2', {}, c));
     for (const e of items) {
       const a = h('a', { href: `#/example/${e.id}` }, h('span', { class: 'title' }, e.title), h('span', { class: 'summary' }, e.summary));
-      if (e.id === current) a.setAttribute('aria-current', 'page');
-      if (store.copyOf(e.id)) a.append(h('span', { class: 'dot', title: 'You changed it' }));
       exampleList.append(a);
     }
   }
@@ -407,7 +398,7 @@ function deleteFile(path: string): void {
 /** Opens the route: main.bal (or service.bal) beside the README, or beside the overview when there is none. */
 function show(): void {
   route = parse();
-  files = filesOf(route);
+  files = [...route.files].sort(fileOrder);
   const b = bal();
   codePath = (b.find((f) => f.path === 'main.bal') ?? b.find((f) => f.path === 'service.bal') ?? b[0])?.path ?? '';
   side = readme() ? { kind: 'readme', editing: false } : { kind: 'overview' };
@@ -454,32 +445,24 @@ examplesButton.onclick = () => toggleDrawer();
 exampleList.onclick = (e) => {
   if ((e.target as HTMLElement).closest('a') && matchMedia('(max-width: 1100px)').matches) toggleDrawer(false);
 };
-resetButton.onclick = () => {
-  if (route?.kind !== 'example') return;
-  const copy = store.copyOf(route.example.id);
-  if (copy && confirm(`Put back the example ${route.example.title}? Your changes to it are lost.`)) {
-    store.remove(copy.id);
-    show();
-  }
-};
 newButton.onclick = () => {
   const name = prompt('Name of the new project', 'My project')?.trim();
   if (!name) return;
-  const p = store.newProject(name, blank(name));
+  const p = store.newProject(freeName(name), blank(name));
   location.hash = `#/project/${p.id}`;
 };
 renameButton.onclick = () => {
-  if (route?.kind !== 'project') return;
-  const name = prompt('New name', route.project.name)?.trim();
+  if (!route) return;
+  const name = prompt('New name', route.name)?.trim();
   if (!name) return;
-  route.project.name = name;
-  store.save(route.project);
+  route.name = name;
+  store.save(route);
   renderHead();
   renderFiles();
 };
 deleteButton.onclick = () => {
-  if (route?.kind !== 'project' || !confirm(`Delete ${route.project.name}? It cannot be brought back.`)) return;
-  store.remove(route.project.id);
+  if (!route || !confirm(`Delete ${route.name}? It cannot be brought back.`)) return;
+  store.remove(route.id);
   location.hash = '#/';
 };
 addFileButton.onclick = () => {
@@ -501,9 +484,9 @@ window.addEventListener('hashchange', show);
 
 // ── The editor ─────────────────────────────────────────────────────────────
 
-if (!location.hash) {
+if (!location.hash || location.hash === '#/') {
   const last = localStorage.getItem('baltips.last');
-  if (last) history.replaceState(null, '', last);
+  if (last?.startsWith('#/project/')) history.replaceState(null, '', last);
 }
 show();
 const base = new URL('./nbalc/', document.baseURI).href;
