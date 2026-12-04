@@ -11,9 +11,10 @@ reader's browser (local storage). Each example is a project in
 - `main.bal` (or `service.bal`) and any other files.
 
 `examples/index.json` lists them by category, in order. Opening a project
-shows `main.bal` beside its README, or beside an overview of the project (its
-package, imports, functions, services, types) when it has no README; About
-this project shows the overview. Editing an example makes the reader's own
+shows `main.bal` with its README at the right, or with the project map when
+it has no README: its entry points (services and their resources, listeners,
+`main`), its functions in layers by who calls whom, and the connections and
+modules they use, each box going to its code. Project map shows it any time. Editing an example makes the reader's own
 copy; New project starts a blank one.
 
 The editor and the engine wasm come from nbalc and are committed in

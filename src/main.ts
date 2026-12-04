@@ -1,18 +1,20 @@
 // bal.tips: a full-window editor for Ballerina projects. Each example is a
 // project (README.md, Ballerina.toml, main.bal…); opening one shows its
-// main.bal (or service.bal), with its README at the right,, or beside an overview of the
-// project when it has none. The explorer (left) has the project's files and
+// main.bal (or service.bal), with its README at the right, or the project
+// map when it has none (Project map shows it any time). The explorer (left) has the project's files and
 // the projects kept in this browser; Examples (right) loads an example.
 // Routes: #/example/<id>, #/project/<id>.
 import './style.css';
 import { categories, exampleById, examples, fileOrder, type Example, type ProjectFile } from './examples';
 import { outputOf, render, titleOf } from './markdown';
+import { projectMap, type MapNode } from './map';
 import { overview } from './overview';
 import * as store from './store';
 
 /** nbalc's `mountEditor` (public/nbalc/nbalc-editor.js, from `npm run sync`). */
 interface EditorHandle {
   setFiles(files: ProjectFile[], active?: string): void;
+  goTo(path: string, line: number): void;
   run(): Promise<{ output: string; error: string | null; loadError?: string }>;
 }
 type Mount = (el: HTMLElement, o: { files: ProjectFile[]; active?: string; engineBase?: string; onChange?(files: ProjectFile[]): void }) => EditorHandle;
@@ -46,7 +48,7 @@ const same = (a: ProjectFile[], b: ProjectFile[]) => a.length === b.length && a.
 
 const projectTitle = h('span', { class: 'project-title' });
 const state = h('span', { class: 'state', 'aria-live': 'polite' });
-const aboutButton = button('About this project', 'btn', 'What the project declares, and its README');
+const aboutButton = button('Project map', 'btn', 'The project at a glance: its entry points, functions and what they use; each goes to its code');
 const examplesButton = button('Examples', 'btn', 'Load an example');
 const newButton = button('+ New project');
 const runButton = button('▶ Run', 'btn primary', 'Run main (Ctrl/Cmd+Enter)');
@@ -228,7 +230,7 @@ function renderSide(): void {
       sideBody.innerHTML = render(r?.content ?? '');
     }
   } else if (side.kind === 'overview') {
-    sideHead.replaceChildren(h('span', { class: 'file-name' }, 'About this project'), h('span', { class: 'grow' }), closeButton(() => showSide(null), 'Close'));
+    sideHead.replaceChildren(h('span', { class: 'file-name' }, 'Project map'), h('span', { class: 'grow' }), closeButton(() => showSide(null), 'Close'));
     sideBody.classList.add('doc');
     sideBody.replaceChildren(...overviewView());
   } else {
@@ -245,7 +247,37 @@ function textEditor(path: string, content: string): HTMLTextAreaElement {
   return t;
 }
 
+/** A box of the map: its icon, name and detail; a click goes to its code. */
+function mapBox(n: MapNode): HTMLElement {
+  const box = h('button', { type: 'button', class: `map-box ${n.kind}`, 'data-node': n.id, title: `${n.file}:${n.line}` },
+    h('span', { class: 'map-icon' }, MAP_ICONS[n.kind]),
+    h('span', { class: 'map-text' }, h('span', { class: 'map-name' }, n.name), n.detail ? h('span', { class: 'map-detail' }, n.detail) : ''),
+  );
+  box.onclick = () => goTo(n.file, n.line);
+  if (!n.parts?.length) return box;
+  const parts = n.parts.map((p) => {
+    const b = h('button', { type: 'button', class: 'map-part', 'data-node': p.id, title: `${p.file}:${p.line}` }, h('span', { class: 'map-method' }, p.detail === 'remote' ? 'remote' : p.name.split(' ')[0]), h('span', {}, p.detail === 'remote' ? p.name : p.name.split(' ').slice(1).join(' ')));
+    b.onclick = () => goTo(p.file, p.line);
+    return b;
+  });
+  return h('div', { class: 'map-service', 'data-node': n.id }, box, h('div', { class: 'map-parts' }, ...parts));
+}
+
+const MAP_ICONS: Record<MapNode['kind'], string> = { service: '⇄', resource: '·', main: '▶', listener: '◎', function: 'ƒ', client: '⇢', module: '▣' };
+
+function goTo(file: string, line: number): void {
+  if (!isBal(file)) return openFile(file);
+  if (file !== codePath) {
+    codePath = file;
+    renderCodeHead();
+    renderFiles();
+  }
+  editor?.goTo(file, line);
+}
+
+/** The project map, then the package and the files. */
 function overviewView(): Node[] {
+  const m = projectMap(files);
   const o = overview(files);
   const nodes: Node[] = [];
   const r = readme();
@@ -257,6 +289,43 @@ function overviewView(): Node[] {
     };
     nodes.push(h('p', { class: 'muted' }, titleOf(r.content) ?? '', ' · ', b));
   }
+  const map = h('div', { class: 'map' });
+  const row = (title: string, boxes: MapNode[]) => (boxes.length ? map.append(h('div', { class: 'map-row' }, h('div', { class: 'map-row-title' }, title), h('div', { class: 'map-boxes' }, ...boxes.map(mapBox)))) : undefined);
+  row('Entry points', m.entries);
+  m.layers.forEach((l, k) => row(k === 0 ? 'Functions' : '', l));
+  row('Uses', m.uses);
+  if (!map.childElementCount) map.append(h('p', { class: 'muted' }, 'Nothing here yet: add a main function or a service.'));
+  nodes.push(map);
+  // The arrows, once the boxes are laid out (and again when the pane changes size).
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.classList.add('map-edges');
+  map.prepend(svg);
+  const draw = () => {
+    if (!map.isConnected) return observer.disconnect();
+    const base = map.getBoundingClientRect();
+    svg.setAttribute('width', String(map.scrollWidth));
+    svg.setAttribute('height', String(map.scrollHeight));
+    const rect = (id: string) => map.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]:not(.map-service)`)?.getBoundingClientRect();
+    svg.innerHTML = '<defs><marker id="map-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#94a3b8"/></marker></defs>';
+    for (const [from, to] of m.edges) {
+      const a = rect(from), b = rect(to);
+      if (!a || !b) continue;
+      const x1 = a.left + a.width / 2 - base.left, y1 = a.bottom - base.top;
+      const x2 = b.left + b.width / 2 - base.left, y2 = b.top - base.top;
+      // Downwards only: an arrow back up (a call into an earlier layer) curves round the side.
+      const d = y2 > y1 ? `M${x1} ${y1}C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2 - 2}` : `M${a.right - base.left} ${a.top + a.height / 2 - base.top}C${a.right - base.left + 40} ${a.top - base.top} ${b.right - base.left + 40} ${b.bottom - base.top} ${b.right - base.left} ${b.top + b.height / 2 - base.top}`;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', to.startsWith('mod:') ? 'map-edge module' : 'map-edge');
+      path.setAttribute('marker-end', 'url(#map-arrow)');
+      svg.appendChild(path);
+    }
+  };
+  const observer = new ResizeObserver(() => requestAnimationFrame(draw));
+  requestAnimationFrame(() => {
+    observer.observe(map);
+    draw();
+  });
   const pkg = Object.entries(o.package);
   nodes.push(h('h3', {}, 'Package'));
   nodes.push(
@@ -264,28 +333,13 @@ function overviewView(): Node[] {
       ? h('dl', {}, ...pkg.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, k === 'distribution' && v.startsWith('nbalc-preview') ? `${v} (the native Ballerina compiler, preview)` : v)]))
       : h('p', { class: 'muted' }, 'No Ballerina.toml.'),
   );
-  if (o.imports.length) nodes.push(h('h3', {}, 'Imports'), h('ul', {}, ...o.imports.map((i) => h('li', {}, h('code', {}, i)))));
-  const groups: [string, string][] = [['service', 'Services'], ['function', 'Functions'], ['type', 'Types'], ['listener', 'Listeners'], ['configurable', 'Configurable values'], ['constant', 'Constants'], ['variable', 'Module variables']];
-  for (const [kind, title] of groups) {
-    const ds = o.declarations.filter((d) => d.kind === kind);
-    if (!ds.length) continue;
+  const types = o.declarations.filter((d) => d.kind === 'type' || d.kind === 'configurable' || d.kind === 'constant');
+  if (types.length) {
     nodes.push(
-      h('h3', {}, title),
-      h('ul', { class: 'decls' },
-        ...ds.map((d) => {
-          const go = h('a', { href: '#', title: `Open ${d.file}` }, `${d.file}:${d.line}`);
-          go.onclick = (e) => {
-            e.preventDefault();
-            openFile(d.file);
-          };
-          const fn = kind === 'function';
-          return h('li', {}, h('code', {}, fn ? `${d.name}${d.detail}` : d.name), !fn && d.detail ? h('span', { class: 'muted' }, ` ${d.detail}`) : '', fn && d.name === 'main' ? h('span', { class: 'tag' }, 'entry point') : '', ' ', go);
-        }),
-      ),
+      h('h3', {}, 'Types and values'),
+      h('div', { class: 'map-boxes' }, ...types.map((d) => mapBox({ id: `t:${d.name}`, kind: 'module', name: d.name, detail: `${d.kind} ${d.detail}`.trim(), file: d.file, line: d.line }))),
     );
   }
-  if (!o.declarations.length) nodes.push(h('p', { class: 'muted' }, 'Nothing declared yet.'));
-  nodes.push(h('h3', {}, 'Files'), h('ul', {}, ...o.files.map((f) => h('li', {}, h('code', {}, f.path), h('span', { class: 'muted' }, ` ${f.lines} lines`)))));
   return nodes;
 }
 
