@@ -1,7 +1,7 @@
 {
   "title": "If / else",
   "category": "Basics",
-  "order": 2,
+  "order": 3,
   "summary": "Run a block only when a condition holds.",
   "notes": [
     "`if` takes a `boolean` condition and runs its block when the condition is `true`. There are no parentheses around the condition, and the braces are always needed.",
